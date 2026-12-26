@@ -349,7 +349,7 @@
   width: min(300px, 78vw);
   font-size: 21px;
   font-weight: 660;
-  line-height: 1.2;
+  line-height: 1.35;
   text-align: center;
   text-wrap: balance;
   pointer-events: none;
@@ -385,7 +385,7 @@
 .slip__open:focus-visible { outline-color: var(--paper-ink); outline-offset: -4px; }
 .slip .seat { justify-self: center; width: 48px; height: 68px; }
 .slip__name { display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.slip__had { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; color: var(--paper-soft); font-size: 14px; font-weight: 520; line-height: 1.25; }
+.slip__had { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 2px; color: var(--paper-soft); font-size: 14px; font-weight: 520; line-height: 1.35; }
 .slip__part { font: 700 20px/1.2 var(--print); font-variation-settings: normal; letter-spacing: -0.04em; text-align: right; white-space: nowrap; }
 .slip__state { display: block; margin-top: 3px; color: var(--good); font: 640 14px/1.2 var(--words); font-variation-settings: 'ROND' 100; letter-spacing: 0; }
 .slip__more { overflow: hidden; }
