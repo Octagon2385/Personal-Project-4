@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#e9f1ff"/>
+  <path fill="#7ba4f9" fill-opacity=".62" d="M0 14A14 14 0 0 1 11 .3V64h3A14 14 0 0 1 0 50zM22 0h11v64H22zM44 0h11v64H44z"/>
+  <path fill="#7ba4f9" fill-opacity=".62" d="M.3 11A14 14 0 0 1 14 0h36a14 14 0 0 1 13.7 11zM0 22h64v11H0zM0 44h64v11H0z"/>
+  <g stroke-linejoin="round">
+    <g transform="rotate(12 13 53)">
+      <path fill="#fff" fill-opacity=".55" d="M1 20h24l-2.7 33H3.7z"/>
+      <path fill="#e2306a" d="M2.2 34.4 24.2 29.7 22.3 53H3.7z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.6" d="M1 20h24l-2.7 33H3.7z"/>
+    </g>
+    <g transform="rotate(-12 51 53)">
+      <path fill="#fff" fill-opacity=".55" d="M39 20h24l-2.7 33H41.7z"/>
+      <path fill="#6fae17" d="M39.8 29.7 61.8 34.4 60.3 53H41.7z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.6" d="M39 20h24l-2.7 33H41.7z"/>
+    </g>
+  </g>
+  <circle cx="27" cy="12" r="3.2" fill="#e2306a"/>
+  <circle cx="37" cy="9" r="3.8" fill="#6fae17"/>
+</svg>

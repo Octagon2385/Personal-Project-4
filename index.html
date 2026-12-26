@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clink: split the bill by what everyone had</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Photograph the receipt, tap what each person had, and see it pour into their glass. Tax and service are shared fairly. Nothing leaves your phone.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#b7cffb">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Clink">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta property="og:title" content="Clink: split the bill by what everyone had">
+  <meta property="og:description" content="Photograph the receipt, tap what each person had, and see it pour into their glass.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://octagon2385.github.io/Personal-Project-4/icons/preview.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="vendor/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/sheets.css">
+  <script src="js/light.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <canvas class="table" id="table" aria-hidden="true"></canvas>
+  <canvas class="glass" id="glass" aria-hidden="true"></canvas>
+  <noscript><p class="plain-note">Clink needs JavaScript to read receipts and split bills. Please turn it on and reload.</p></noscript>
+
+  <header class="head" id="head" hidden>
+    <button class="round" id="back" data-glass="button" type="button" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+    <h1 class="title" id="title" data-glass="bar" tabindex="-1"><span class="title__text"></span></h1>
+    <button class="round" id="action" data-glass="button" type="button"></button>
+  </header>
+
+  <main>
+    <section class="home" id="home" data-screen="home" aria-label="Start">
+      <div class="corner">
+        <button class="round" id="tilt" data-glass="button" type="button" aria-pressed="false" aria-label="Let the drinks move with your phone" hidden><svg class="icon"><use href="#i-tilt"/></svg></button>
+        <button class="round" id="sound" data-glass="button" type="button" aria-pressed="true" aria-label="Sound"><svg class="icon"><use href="#i-sound"/></svg></button>
+        <button class="round" id="light" data-glass="button" type="button" aria-label="Switch to dinner light"><svg class="icon"><use href="#i-candle"/></svg></button>
+      </div>
+      <h1 class="logo" id="logo"><span class="unseen">Clink</span>
+        <svg viewBox="0 0 1000 380" aria-hidden="true"><path id="straw" d="M 250 158 C 240 100 200 62 155 66 C 85 72 45 145 45 222 C 45 305 95 362 165 362 C 235 362 290 310 322 245 C 350 188 376 130 372 92 C 368 50 316 50 311 98 C 306 140 306 240 314 300 C 320 345 343 364 370 362 C 404 358 424 318 434 268 C 440 236 448 206 472 206 C 498 206 500 236 500 262 L 500 300 C 500 340 512 362 536 362 C 566 362 574 330 577 290 C 580 240 598 206 636 206 C 676 206 684 240 684 275 L 684 305 C 684 342 696 362 720 362 C 756 362 784 310 806 240 C 826 180 842 130 838 92 C 834 50 782 50 777 98 C 772 140 772 260 772 322 C 772 380 836 380 838 326 C 840 280 852 236 888 222 C 930 208 950 250 922 274 C 904 288 882 290 866 290 C 910 296 918 332 932 354"/><circle cx="478" cy="112" r="27"/></svg>
+      </h1>
+      <div class="toys" id="toys">
+        <button class="toy" type="button" aria-label="Clink the lime drink"><span class="seat"></span></button>
+        <button class="toy" type="button" aria-label="Clink the lemon tea"><span class="seat"></span></button>
+        <button class="toy" type="button" aria-label="Clink the rose syrup"><span class="seat"></span></button>
+      </div>
+      <p class="promise">Split the bill by what everyone had.</p>
+      <div class="start">
+        <button class="cta" id="take-photo" data-glass="button" type="button"><svg class="icon"><use href="#i-camera"/></svg><span>Photograph the receipt</span></button>
+        <button class="pill" id="upload" data-glass="button" type="button"><svg class="icon"><use href="#i-photo"/></svg><span>Upload a photo</span></button>
+        <button class="pill" id="type-in" data-glass="button" type="button"><svg class="icon"><use href="#i-pencil"/></svg><span>Type it in</span></button>
+      </div>
+      <div class="more">
+        <button class="link" id="sample" type="button">Try a sample receipt</button>
+        <button class="link" id="past" type="button" hidden>Past bills</button>
+      </div>
+      <input class="unseen" id="camera-file" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+      <input class="unseen" id="photo-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+    </section>
+
+    <section class="reading" id="reading" data-screen="read" aria-label="Reading the receipt" hidden>
+      <div class="photo" id="photo"></div>
+      <div class="rod" id="rod" data-glass="lens" aria-hidden="true"></div>
+      <div class="tray tray--reading" data-glass="tray">
+        <p class="say" id="read-say" role="status"></p>
+        <div class="tube" id="read-tube" data-glass="tube" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="tray__buttons" id="read-again" hidden>
+          <button class="cta" id="read-retake" data-glass="button" type="button"><span>Take another photo</span></button>
+          <button class="pill" id="read-upload" data-glass="button" type="button"><span>Upload a photo</span></button>
+          <button class="pill" id="read-type" data-glass="button" type="button"><span>Type it in</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="bill" id="bill" data-screen="check pour" aria-label="Receipt" hidden>
+      <div class="scroll" id="scroll">
+        <article class="paper" id="paper" data-paper="torn"></article>
+      </div>
+      <div class="tray" id="tray" data-glass="tray">
+        <div class="check-tray" id="check-tray">
+          <p class="say" id="check-say" role="status"></p>
+          <button class="cta" id="looks-right" data-glass="button" type="button"><span>Looks right</span></button>
+        </div>
+        <div class="pour-tray" id="pour-tray">
+          <div class="tube" id="bill-tube" data-glass="tube" aria-hidden="true"></div>
+          <div class="left">
+            <p class="left__say" id="left-say" role="status"></p>
+            <button class="chip" id="split-rest" type="button">Split the rest evenly</button>
+          </div>
+          <div class="mates" id="mates" role="group" aria-label="Whose dishes are you tapping?"></div>
+        </div>
+      </div>
+      <button class="cta cta--settle" id="settle-up" data-glass="button" type="button" hidden><span>Settle up</span></button>
+    </section>
+
+    <section class="people" id="people" data-screen="people" aria-label="Who's at the table?" hidden>
+      <ul class="places" id="places"></ul>
+      <p class="people__hint" id="people-hint">Add everyone who shares this bill. Each person gets a glass.</p>
+      <div class="tray tray--names" data-glass="tray">
+        <div class="regulars" id="regulars" role="group" aria-label="People you've eaten with"></div>
+        <form class="add-name" id="add-name">
+          <input class="field" id="name-input" type="text" placeholder="Add a name" aria-label="Name" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
+          <button class="round" data-glass="button" type="submit" aria-label="Add this person"><svg class="icon"><use href="#i-plus"/></svg></button>
+        </form>
+        <button class="cta" id="start-pouring" data-glass="button" type="button"><span>Start pouring</span></button>
+      </div>
+    </section>
+
+    <section class="settle" id="settle" data-screen="settle" aria-label="Everyone's share" hidden>
+      <div class="scroll" id="settle-scroll">
+        <p class="settle__say" id="settle-say"></p>
+        <ul class="slips" id="slips"></ul>
+      </div>
+      <div class="tray tray--settle" id="settle-tray" data-glass="tray"></div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="unseen" id="announce" aria-live="polite"></div>
+
+  <dialog class="camera" id="camera" aria-label="Photograph the receipt">
+    <video id="viewfinder" playsinline muted autoplay></video>
+    <svg class="edges" id="edges" aria-hidden="true"><path/></svg>
+    <p class="camera__say" id="camera-say">Fit the whole receipt in</p>
+    <div class="camera__bar">
+      <button class="lens-button" id="camera-library" type="button" aria-label="Choose a photo instead"><svg class="icon"><use href="#i-photo"/></svg></button>
+      <button class="shutter" id="shutter" type="button" aria-label="Take the photo"><span></span></button>
+      <button class="lens-button" id="torch" type="button" aria-label="Torch" aria-pressed="false" hidden><svg class="icon"><use href="#i-flash"/></svg></button>
+    </div>
+    <button class="lens-button camera__close" id="camera-close" type="button" aria-label="Close the camera"><svg class="icon"><use href="#i-close"/></svg></button>
+  </dialog>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet__grip" aria-hidden="true"></div>
+    <header class="sheet__head">
+      <h2 id="sheet-title" tabindex="-1"></h2>
+      <button class="sheet__close" id="sheet-close" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="sheet__body" id="sheet-body"></div>
+  </dialog>
+
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 9a2.6 2.6 0 0 1 2.6-2.6h1.1l1.2-1.8a1.8 1.8 0 0 1 1.5-.8h3.2a1.8 1.8 0 0 1 1.5.8l1.2 1.8h1.1A2.6 2.6 0 0 1 20 9v7.6a2.6 2.6 0 0 1-2.6 2.6H6.6A2.6 2.6 0 0 1 4 16.6z"/><circle cx="12" cy="12.7" r="3.4"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3.6"/><circle cx="8.7" cy="9.5" r="1.4"/><path d="m4 17 4.4-4a1.8 1.8 0 0 1 2.4 0l6 6.2M14.2 15.7l1.5-1.4a1.8 1.8 0 0 1 2.4 0l2.3 2.1"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m5 19 .9-3.9L15.7 5.3a2 2 0 0 1 2.9 0l.1.1a2 2 0 0 1 0 2.9L8.9 18.1zM13.9 7.2l2.9 2.9"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.7 4.2 4.2 8.8-9.6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V3.8M8.3 7.2 12 3.5l3.7 3.7M7.5 10.2h-.8a2.2 2.2 0 0 0-2.2 2.2v5.9a2.2 2.2 0 0 0 2.2 2.2h10.6a2.2 2.2 0 0 0 2.2-2.2v-5.9a2.2 2.2 0 0 0-2.2-2.2h-.8"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5.5a3 3 0 0 0 3 3h1.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.3 6.8V5.5A1.5 1.5 0 0 1 10.8 4h2.4a1.5 1.5 0 0 1 1.5 1.5v1.3M6.5 7l.8 10.9A2.2 2.2 0 0 0 9.5 20h5a2.2 2.2 0 0 0 2.2-2.1L17.5 7"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4.5 10v4a1 1 0 0 0 1 1h2.3l3.7 3.2a.7.7 0 0 0 1.1-.5V6.3a.7.7 0 0 0-1.1-.5L7.8 9H5.5a1 1 0 0 0-1 1zM15.7 9.3a4 4 0 0 1 0 5.4M18 7a7.2 7.2 0 0 1 0 10"/></symbol>
+    <symbol id="i-silent" viewBox="0 0 24 24"><path d="M4.5 10v4a1 1 0 0 0 1 1h2.3l3.7 3.2a.7.7 0 0 0 1.1-.5V6.3a.7.7 0 0 0-1.1-.5L7.8 9H5.5a1 1 0 0 0-1 1zM16 9.7l4.5 4.6M20.5 9.7 16 14.3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.9"/><path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4"/></symbol>
+    <symbol id="i-candle" viewBox="0 0 24 24"><path d="M12 3c1.7 1.9 2.5 3.1 2.5 4.3a2.5 2.5 0 0 1-5 0C9.5 6.1 10.3 4.9 12 3zM12 9.8v2.4M9 12.2h6v8.3H9zM6 20.5h12"/></symbol>
+    <symbol id="i-tilt" viewBox="0 0 24 24"><path d="m6.3 6.3 9.8-2.6a.8.8 0 0 1 1 .7l1.5 12.9a1.6 1.6 0 0 1-1.2 1.7l-4.4 1.2a1.6 1.6 0 0 1-1.9-.9L5.8 7.5a.8.8 0 0 1 .5-1.2zM8 12.1c2.2 1.5 4.9-1.7 9.6-.9"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 24 24"><path d="M13.2 3.5 6 13.2h5.2l-.9 7.3 7.7-10h-5.4z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 4h12v16.5l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5zM9 8.5h6M9 12.5h6"/></symbol>
+  </svg>
+</body>
+</html>

@@ -1,0 +1,385 @@
+/* The table, its light, and the parts every screen shares.
+   Layers, from the bottom: table canvas 0, paper 10, glass canvas 20, words and buttons 30.
+   Glass is drawn on the glass canvas, exactly behind each element marked data-glass. */
+
+@font-face {
+  font-family: 'Google Sans Flex';
+  src: url('../vendor/fonts/google-sans-flex.woff2') format('woff2');
+  font-weight: 1 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Google Sans Flex';
+  src: url('../vendor/fonts/google-sans-flex-ext.woff2') format('woff2');
+  font-weight: 1 1000;
+  font-display: swap;
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-12B, U+12E-130, U+132-133, U+136-137, U+139-148, U+14C-14D, U+150-151, U+154-15B, U+15E-165, U+168-17E, U+1A0-1A1, U+1AF-1B0, U+218-21B, U+1E80-1E85, U+1EF2-1EF9, U+20A9, U+20B9;
+}
+@font-face {
+  font-family: 'Red Hat Mono';
+  src: url('../vendor/fonts/red-hat-mono.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Red Hat Mono';
+  src: url('../vendor/fonts/red-hat-mono-ext.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-12B, U+12E-130, U+132-133, U+136-137, U+139-148, U+14C-14D, U+150-151, U+154-15B, U+15E-165, U+168-17E, U+218-21B, U+20A9, U+20B9;
+}
+
+:root {
+  --ink: #13214f;
+  --ink-soft: #35477f;
+  --cloth: #b7cffb;
+  --paper: #fffefa;
+  --paper-ink: #1b2340;
+  --paper-soft: #5d6683;
+  --paper-line: #c9cfdf;
+  --rose: #c81d56;
+  --on-rose: #fff;
+  --good: #086b4b;
+  --glass-back: rgb(255 255 255 / 0.62);
+  --glass-edge: rgb(255 255 255 / 0.95);
+  --sheet-back: rgb(238 244 255 / 0.86); /* words must stay readable even where a browser cannot blur */
+  --field: rgb(255 255 255 / 0.66);
+  --field-line: rgb(19 33 79 / 0.2);
+
+  --words: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
+  --print: 'Red Hat Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --spring: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --column: min(100vw, 480px);
+  --side: calc((100vw - var(--column)) / 2);
+  --safe-top: max(env(safe-area-inset-top), 10px);
+  --safe-bottom: max(env(safe-area-inset-bottom), 10px);
+  /* Set by the app: how much of the page the keyboard covers, and how tall the bottom tray is. */
+  --view-top: 0px;
+  --keyboard: 0px;
+  --tray: 200px;
+}
+[data-light='night'] {
+  --ink: #fff1d8;
+  --ink-soft: #cfc7dc;
+  --cloth: #10173a;
+  --paper: #f3e5ca;
+  --paper-ink: #2b2230;
+  --paper-soft: #6a5a5c;
+  --paper-line: #cdb994;
+  --rose: #ff7d9f;
+  --good: #1a6b4a;
+  --glass-back: rgb(22 29 66 / 0.72);
+  --glass-edge: rgb(255 226 180 / 0.4);
+  --sheet-back: rgb(23 30 70 / 0.88);
+  --field: rgb(255 241 216 / 0.12);
+  --field-line: rgb(255 241 216 / 0.26);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.012, 0.048 2.6%, 0.189 5.6%, 0.631 13.3%, 0.809 17%, 0.94 20.8%, 1.024 24.9%, 1.053 27.4%, 1.068 30.2%, 1.069 33.6%, 1.056 38%, 1.015 48.7%, 1 55.6%, 0.995 63.1%, 0.998 78%, 1);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html {
+  height: 100%;
+  overflow: hidden;
+  background: var(--cloth);
+  color: var(--ink);
+  font: 500 17px/1.35 var(--words);
+  font-variation-settings: 'ROND' 100;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--cloth);
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; letter-spacing: inherit; font-variation-settings: inherit; }
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+input, select { border-radius: 0; user-select: text; -webkit-user-select: text; }
+ul { padding: 0; list-style: none; }
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+button:focus-visible { border-radius: 14px; }
+:is(.round, .pill, .cta, .chip):focus-visible { border-radius: 999px; }
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sprite { display: none; }
+.icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plain-note { position: relative; z-index: 40; padding: 120px 32px; }
+
+/* ---------- The two drawings ---------- */
+
+.table, .glass {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  height: 100lvh;
+  display: block;
+}
+.table { z-index: 0; }
+.glass { z-index: 20; pointer-events: none; }
+
+/* ---------- Buttons ---------- */
+
+.round, .pill, .cta {
+  position: relative;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 999px;
+  color: var(--ink);
+  transition: scale 0.5s var(--spring), opacity 0.25s;
+}
+.round { width: 46px; height: 46px; flex: none; }
+.pill { min-height: 52px; padding: 0 18px; font-weight: 640; font-size: 16px; }
+.cta {
+  min-height: 58px;
+  padding: 0 26px;
+  color: var(--on-rose);
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.005em;
+  text-shadow: 0 1px 2px rgb(110 0 40 / 0.45);
+}
+/* Glass swells a little under a finger instead of shrinking away from it. */
+[data-glass]:is(button).pressed { scale: 1.05; transition-duration: 0.18s; transition-timing-function: var(--out); }
+.round[data-glass].pressed { scale: 1.12; }
+button:disabled { cursor: default; }
+.cta:disabled { color: var(--ink-soft); text-shadow: none; }
+.link {
+  position: relative;
+  z-index: 30;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 620;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 12px;
+}
+.link.pressed { opacity: 0.6; }
+.chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--field-line);
+  font-size: 15px;
+  font-weight: 620;
+  white-space: nowrap;
+  position: relative;
+  transition: scale 0.45s var(--spring), background-color 0.2s;
+}
+/* Small controls still answer to a finger's width. */
+.chip::after { content: ''; position: absolute; inset: -5px -2px; }
+.chip.pressed { scale: 0.94; background: color-mix(in srgb, var(--ink) 14%, var(--field)); }
+
+/* ---------- The bar along the top ---------- */
+
+.head {
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--view-top) + var(--safe-top));
+  left: calc(var(--side) + 12px);
+  right: calc(var(--side) + 12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.head > * { pointer-events: auto; }
+.title {
+  min-width: 0;
+  min-height: 46px;
+  display: grid;
+  align-items: center;
+  padding: 4px 18px;
+  border-radius: 23px;
+  font-size: 18px;
+  font-weight: 680;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.title.long { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+.title:not(.long) { flex: none; }
+.title:focus-visible { outline: none; }
+.title__text { display: block; }
+.title__text b { font-weight: inherit; color: var(--who, inherit); }
+#action:empty { visibility: hidden; }
+
+/* ---------- The tray along the bottom ---------- */
+
+.tray {
+  position: fixed;
+  z-index: 30;
+  left: calc(var(--side) + 8px);
+  right: calc(var(--side) + 8px);
+  bottom: calc(var(--keyboard) + var(--safe-bottom));
+  padding: 16px;
+  border-radius: 36px;
+  transition: bottom 0.3s var(--out);
+}
+.tray .cta { width: 100%; }
+.say { min-height: 23px; padding: 0 6px; font-weight: 600; text-align: center; text-wrap: balance; }
+.tube { height: 16px; border-radius: 8px; }
+.field {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--field-line);
+  font-size: 17px;
+  font-weight: 560;
+}
+.field::placeholder { color: var(--ink-soft); opacity: 1; }
+.field:focus { box-shadow: inset 0 0 0 2.5px var(--ink); outline: none; }
+
+/* ---------- Glasses ---------- */
+
+.seat { display: block; }
+.seat__flat { display: none; }
+
+/* A bead of someone's drink, with their initial. It marks what they are paying for. */
+.bead {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--drink);
+  color: var(--on-drink, #fff);
+  font: 700 13px/1 var(--words);
+  font-variation-settings: 'ROND' 100;
+  box-shadow:
+    inset 1.5px 2px 2px rgb(255 255 255 / 0.65),
+    inset -2px -3px 5px color-mix(in srgb, var(--drink) 55%, #000 45%),
+    0 1px 2px rgb(20 30 70 / 0.35),
+    2px 3px 7px color-mix(in srgb, var(--drink) 50%, transparent);
+}
+
+/* ---------- Amounts that roll like a counter ---------- */
+
+.roll { display: inline-flex; font-variant-numeric: tabular-nums; white-space: pre; line-height: 1.2; }
+.roll__digit { display: inline-block; height: 1.2em; overflow: clip; overflow-clip-margin: 0.05em; }
+.roll__digit > span { display: block; translate: 0 calc(var(--n) * -1.2em); transition: translate 0.75s var(--spring); }
+.roll__digit i { display: block; height: 1.2em; font-style: normal; text-align: center; }
+
+/* ---------- Short messages ---------- */
+
+.toasts {
+  position: fixed;
+  z-index: 40;
+  top: calc(var(--view-top) + var(--safe-top) + 56px);
+  left: calc(var(--side) + 16px);
+  right: calc(var(--side) + 16px);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 18px;
+  min-height: 46px;
+  border-radius: 23px;
+  background: var(--sheet-back);
+  backdrop-filter: blur(18px) saturate(1.7);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), 0 8px 26px rgb(15 30 90 / 0.24);
+  font-size: 16px;
+  font-weight: 600;
+  pointer-events: auto;
+}
+.toast p { padding-right: 10px; }
+.toast button { min-height: 36px; padding: 0 14px; border-radius: 18px; font-weight: 700; color: var(--rose); }
+
+/* ---------- When the phone cannot draw glass ---------- */
+
+.flat .table {
+  background:
+    repeating-linear-gradient(90deg, rgb(70 122 240 / 0.42) 0 36px, transparent 36px 72px),
+    repeating-linear-gradient(0deg, rgb(70 122 240 / 0.42) 0 36px, transparent 36px 72px), #f7faff;
+}
+.flat[data-light='night'] .table {
+  background:
+    repeating-linear-gradient(90deg, rgb(4 7 30 / 0.55) 0 36px, transparent 36px 72px),
+    repeating-linear-gradient(0deg, rgb(4 7 30 / 0.55) 0 36px, transparent 36px 72px), #232c5c;
+}
+.flat [data-glass] {
+  background: var(--glass-back);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), 0 6px 22px rgb(15 30 90 / 0.2);
+}
+.flat .cta:not(:disabled) { background: #d3205a; }
+.flat .rod { display: none; }
+.flat .tube { background: linear-gradient(90deg, transparent var(--fill, 0%), #f4f7ff 0), linear-gradient(90deg, var(--bands, transparent, transparent)); }
+.flat :is(.slip, .tray) .seat__flat > :last-child { stroke: #b4c5ea; }
+.flat .seat { position: relative; }
+.flat .seat__flat { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- What people have asked their phone for ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-back: #f3f7ff; --sheet-back: #f3f7ff; --field: #fff; }
+  [data-light='night'] { --glass-back: #171e46; --sheet-back: #171e46; --field: #2a3262; }
+}
+@media (prefers-contrast: more) {
+  :root { --ink-soft: var(--ink); --paper-soft: var(--paper-ink); --field: #fff; --field-line: var(--ink); --paper-line: var(--paper-ink); }
+  [data-light='night'] { --field: #10173a; }
+}

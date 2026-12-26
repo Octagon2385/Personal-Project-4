@@ -1,0 +1,19 @@
+# Memory
+
+Short, dated notes. Newest first. No passwords or keys.
+
+## Decisions
+
+- 2026-12-26: Receipts are read on the phone, not by a cloud service. No key to hide on a static site, no cost, private, and it works offline. The price is a 21 MB first download.
+- 2026-12-26: The receipt parser trusts arithmetic over labels, because labels are often misread. It tries several readings and keeps the cheapest one whose dishes and charges reach a printed total.
+- 2026-12-26: The app only says "matches the receipt" when that is proven. A total it cannot read is never made up.
+- 2026-12-26: Money is in whole sen or cents, and leftovers go to the largest remainders, so shares always add up.
+- 2026-12-26: The home currency comes from the time zone, not the language, because many phones here are set to US English.
+- 2026-12-26: A discount printed under one dish is still shared by everyone in proportion. Simple, and wrong only by a little.
+
+## Lessons
+
+- 2026-12-26: Playwright's WebKit on Windows does not draw `backdrop-filter`. Judge the glass there with care, and keep words readable without blur.
+- 2026-12-26: A lookup like `CURRENCIES[name]` accepts `constructor`. Use `Object.hasOwn` for anything that comes from a link.
+- 2026-12-26: All the GitHub Pages projects of one account share storage, so the service worker only touches caches starting with `clink-`.
+- 2026-12-26: Measure the reader on receipts it was not tuned on. Scores on familiar ones run higher.
