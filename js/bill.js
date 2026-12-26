@@ -120,9 +120,18 @@ export function separate(bill, id) {
   const at = bill.items.findIndex((item) => item.id === id);
   const item = bill.items[at];
   if (!item || item.quantity < 2) return [];
-  const parts = allocate(item.price, Array(item.quantity).fill(1)).map((price) => newItem({ name: item.name, price, quads: item.quads }));
+  const parts = allocate(item.price, Array(item.quantity).fill(1)).map((price) => newItem({ name: item.name, price, quads: item.quads, shares: { ...item.shares } }));
   bill.items.splice(at, 1, ...parts);
   return parts;
+}
+
+// A dish ordered several times can go on a line each. Far more than a table orders is a misreading.
+export const canSeparate = (item) => item.quantity > 1 && item.quantity <= 20;
+
+export function separateAll(bill) {
+  const many = bill.items.filter(canSeparate);
+  many.forEach((item) => separate(bill, item.id));
+  return many.length;
 }
 
 // Turns what the scanner read into a bill.

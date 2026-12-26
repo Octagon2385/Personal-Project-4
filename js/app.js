@@ -171,7 +171,9 @@ const view = window.visualViewport;
 function fit() {
   if (!view) return;
   const zoomed = view.scale > 1.02;
-  const covered = zoomed ? 0 : Math.max(0, window.innerHeight - view.height - view.offsetTop);
+  // Without a field in use there is no keyboard, whatever Safari still reports.
+  const typingIn = document.activeElement?.matches('input, select, textarea');
+  const covered = zoomed || !typingIn ? 0 : Math.max(0, window.innerHeight - view.height - view.offsetTop);
   root.style.setProperty('--keyboard', `${covered > 60 ? Math.round(covered) : 0}px`);
   root.style.setProperty('--view-top', `${zoomed ? 0 : Math.max(0, Math.round(view.offsetTop))}px`);
   const typing = covered > 120;
@@ -182,6 +184,7 @@ function fit() {
 }
 view?.addEventListener('resize', fit);
 view?.addEventListener('scroll', fit);
+document.addEventListener('focusin', fit);
 fit();
 // Safari sometimes leaves the page pushed up after the keyboard goes away.
 document.addEventListener('focusout', () => window.setTimeout(() => { if (!document.activeElement?.matches('input, select')) { window.scrollTo(0, 0); fit(); } }, 80));

@@ -13,6 +13,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Lessons
 
+- 2026-12-26: A tray fixed to the bottom gets in the way while typing on a phone. Hide it while a receipt field has focus, and only believe there is a keyboard when a field is in use.
 - 2026-12-26: Playwright's WebKit on Windows does not draw `backdrop-filter`. Judge the glass there with care, and keep words readable without blur.
 - 2026-12-26: A lookup like `CURRENCIES[name]` accepts `constructor`. Use `Object.hasOwn` for anything that comes from a link.
 - 2026-12-26: All the GitHub Pages projects of one account share storage, so the service worker only touches caches starting with `clink-`.

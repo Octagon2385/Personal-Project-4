@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { billTotal, chargePrices, mismatch, newBill, newCharge, newItem, newPerson, removePerson, separate, shareEvenly, split } from '../js/bill.js';
+import { billTotal, chargePrices, mismatch, newBill, newCharge, newItem, newPerson, removePerson, separate, separateAll, shareEvenly, split } from '../js/bill.js';
 
 function dinner() {
   const bill = newBill('MYR');
@@ -88,6 +88,19 @@ test('separating a line keeps its price', () => {
   assert.equal(separate(bill, id).length, 3);
   assert.deepEqual(bill.items.map((item) => item.price), [334, 333, 333]);
   assert.equal(separate(bill, bill.items[0].id).length, 0);
+});
+
+test('every dish with several becomes single lines, and shares stay', () => {
+  const { bill, a, b } = dinner();
+  bill.items = [
+    newItem({ name: 'Teh tarik', quantity: 3, price: 1000, shares: { [a]: 2, [b]: 1 } }),
+    newItem({ name: 'Satay', price: 1800 }),
+    newItem({ name: 'Misread', quantity: 500, price: 500 }),
+  ];
+  assert.equal(separateAll(bill), 1);
+  assert.deepEqual(bill.items.map((item) => [item.name, item.quantity, item.price]), [['Teh tarik', 1, 334], ['Teh tarik', 1, 333], ['Teh tarik', 1, 333], ['Satay', 1, 1800], ['Misread', 500, 500]]);
+  assert.deepEqual(bill.items[2].shares, { [a]: 2, [b]: 1 });
+  assert.notEqual(bill.items[0].shares, bill.items[1].shares);
 });
 
 test('the check against the printed total', () => {

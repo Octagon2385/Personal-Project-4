@@ -1,6 +1,6 @@
 // The typed receipt, ready to correct. After a scan, each dish flies here from its place in the photo.
 import { app } from '../context.js';
-import { billTotal, mismatch, newCharge, newItem } from '../bill.js';
+import { billTotal, canSeparate, mismatch, newCharge, newItem, separateAll } from '../bill.js';
 import * as feel from '../feel.js';
 import { CURRENCIES, format } from '../money.js';
 import { saveSettings } from '../store.js';
@@ -139,6 +139,7 @@ function renderTail() {
   const has = (kind) => bill.charges.some((charge) => charge.kind === kind);
   tail.replaceChildren(...rows,
     h('div', { class: 'adders' },
+      h('button', { type: 'button', class: 'adders__each', hidden: !bill.items.some(canSeparate), onclick: oneEach }, 'Separate into single lines'),
       !has('service') && h('button', { type: 'button', onclick: add('service', { percent: 10 }) }, 'Add service charge'),
       !has('tax') && h('button', { type: 'button', onclick: add('tax', { percent: bill.currency === 'SGD' ? 9 : 6 }) }, 'Add tax'),
       !has('tip') && h('button', { type: 'button', onclick: add('tip', { percent: 10 }) }, 'Add tip'),
@@ -147,8 +148,23 @@ function renderTail() {
   showTotal();
 }
 
+function oneEach() {
+  const { bill } = app;
+  const before = [...bill.items];
+  if (!separateAll(bill)) return;
+  const redraw = () => { render(); changed(); };
+  redraw();
+  feel.rustle();
+  toast('Each one now has its own line', { label: 'Undo', act: () => {
+    bill.items = before;
+    if (app.bill === bill && section.dataset.mode === 'check' && !section.hidden) redraw();
+    app.save();
+  } });
+}
+
 function showTotal() {
   const { bill } = app;
+  tail.querySelector('.adders__each').hidden = !bill.items.some(canSeparate);
   tail.querySelector('.sum--total span:last-child').textContent = format(billTotal(bill), bill.currency);
 }
 

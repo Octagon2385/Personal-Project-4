@@ -1,6 +1,6 @@
 // Pouring: choose a glass, tap a dish, and its price runs into that glass.
 import { app } from '../context.js';
-import { separate, split } from '../bill.js';
+import { canSeparate, separate, split } from '../bill.js';
 import * as feel from '../feel.js';
 import { toColour } from '../glass/world.js';
 import { format, plain } from '../money.js';
@@ -458,7 +458,7 @@ function openDish(item) {
     h('div', { class: 'sheet__row' },
       h('button', { class: 'pill', type: 'button', onclick: set(() => Object.fromEntries(bill.people.map((person) => [person.id, 1]))) }, 'Split evenly'),
       h('button', { class: 'pill', type: 'button', onclick: set(() => ({})) }, 'Nobody')),
-    item.quantity > 1 && item.quantity <= 20 && h('button', { class: 'pill', type: 'button', onclick: () => {
+    canSeparate(item) && h('button', { class: 'pill', type: 'button', onclick: () => {
       const { quantity } = item;
       separate(bill, item.id);
       closeSheet();

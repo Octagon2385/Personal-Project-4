@@ -241,6 +241,9 @@
   font-size: 14px;
   font-weight: 600;
 }
+/* While a line of the receipt is being corrected, the tray would only be in the way. */
+#tray { transition: bottom 0.3s var(--out), opacity 0.2s, visibility 0.2s; }
+#bill[data-mode='check']:has(#paper input:focus) #tray { visibility: hidden; opacity: 0; }
 .adders button.pressed, .charge__unit.pressed { background: color-mix(in srgb, var(--paper-ink) 9%, transparent); }
 
 .check-tray { display: grid; gap: 12px; }
