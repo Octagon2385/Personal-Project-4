@@ -416,12 +416,7 @@
 }
 .mate--add .seat { position: relative; }
 .mate--add .icon { margin-top: 12px; }
-.cta--settle {
-  position: fixed;
-  bottom: calc(var(--safe-bottom) + var(--tray) + 12px);
-  left: calc(var(--side) + 28px);
-  right: calc(var(--side) + 28px);
-}
+.cta--settle { margin-top: 10px; }
 @media (max-height: 620px) {
   .pour-tray { margin-top: -4px; }
   .left { min-height: 38px; }
@@ -431,7 +426,6 @@
   .mate--all .seat { height: 61px; }
   .mate--add .seat::before { width: 38px; height: 50px; }
 }
-.pouring-done .scroll { padding-bottom: calc(var(--tray) + var(--safe-bottom) + 100px); }
 
 /* ---------- People ---------- */
 
@@ -549,7 +543,7 @@
 /* ---------- While typing ---------- */
 
 /* With the keyboard up there is little room, so trays keep only what helps with typing. */
-.typing .tray .cta, .typing .tray--settle .link, .typing .cta--settle { display: none; }
+.typing .tray .cta, .typing .tray--settle .link { display: none; }
 .typing .tray { padding: 12px 14px; border-radius: 30px; }
 .typing .regulars { margin: 0 -14px; padding: 2px 14px; }
 .typing .check-tray { gap: 0; }
@@ -572,9 +566,7 @@
   .head { right: calc(50% + 14px); }
   .tray { left: calc(50% + 4px); }
   .scroll { right: 50%; padding-right: 10px; padding-bottom: 30px; }
-  .pouring-done .scroll { padding-bottom: 30px; }
   .places { right: 50%; bottom: var(--safe-bottom); }
   .people__hint { left: 26%; top: 55%; }
-  .cta--settle { left: calc(50% + 14px); right: calc(var(--side) + 18px); }
   .photo { left: 26%; top: 55%; }
 }
