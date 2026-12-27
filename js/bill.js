@@ -64,6 +64,8 @@ export function split(bill) {
   const { people, items } = bill;
   const lines = people.map(() => []);
   const food = people.map(() => 0);
+  const exactFood = people.map(() => 0);
+  const owed = []; // what rounding has cost each person so far, so it evens out over the bill
   let openFood = 0;
   let openItems = 0;
   items.forEach((item) => {
@@ -74,20 +76,22 @@ export function split(bill) {
       if (item.price) openItems += 1;
       return;
     }
-    allocate(item.price, weights).forEach((part, i) => {
+    const outOf = sum(weights);
+    allocate(item.price, weights, owed).forEach((part, i) => {
       if (!weights[i]) return;
+      exactFood[i] += (item.price * weights[i]) / outOf;
       food[i] += part;
-      lines[i].push({ item, part, sharers, weight: weights[i], outOf: sum(weights) });
+      lines[i].push({ item, part, sharers, weight: weights[i], outOf });
     });
   });
   const prices = chargePrices(bill);
   const extras = people.map(() => []);
   let openExtras = 0;
   // With no dishes at all, charges are shared evenly.
-  const weights = [...food, openFood];
+  const weights = [...exactFood, openFood];
   const base = sum(weights) ? weights : [...people.map(() => 1), people.length ? 0 : 1];
   bill.charges.forEach((charge, c) => {
-    const parts = allocate(prices[c], base);
+    const parts = allocate(prices[c], base, owed);
     parts.forEach((part, i) => {
       if (i === people.length) openExtras += part;
       else if (part) extras[i].push({ charge, part });

@@ -63,7 +63,9 @@ export function parseAmount(text, currency) {
 
 // Shares an amount out by weight. The parts always add up to exactly the amount:
 // each part is rounded down, and the units left over go to the parts that lost the most.
-export function allocate(amount, weights) {
+// When several amounts are shared in turn, pass the same `owed` list to each. It remembers what
+// rounding has cost every part so far, so the same one is not favoured again and again.
+export function allocate(amount, weights, owed = []) {
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   if (!total) return weights.map(() => 0);
   const sign = amount < 0 ? -1 : 1;
@@ -71,7 +73,8 @@ export function allocate(amount, weights) {
   const exact = weights.map((weight) => (size * weight) / total);
   const parts = exact.map((part) => Math.floor(part + 1e-9));
   let left = size - parts.reduce((sum, part) => sum + part, 0);
-  const order = exact.map((part, i) => ({ i, lost: part - parts[i] })).filter(({ i }) => weights[i] > 0).sort((a, b) => b.lost - a.lost || a.i - b.i);
+  const order = exact.map((part, i) => ({ i, lost: part - parts[i] + sign * (owed[i] || 0) })).filter(({ i }) => weights[i] > 0).sort((a, b) => (Math.abs(b.lost - a.lost) > 1e-6 ? b.lost - a.lost : a.i - b.i));
   for (let k = 0; left > 0; k = (k + 1) % order.length, left -= 1) parts[order[k].i] += 1;
+  parts.forEach((part, i) => { owed[i] = (owed[i] || 0) + sign * (exact[i] - part); });
   return parts.map((part) => (part ? part * sign : 0));
 }

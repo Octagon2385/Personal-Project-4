@@ -118,3 +118,27 @@ test('drinks are handed out without repeats', () => {
   assert.equal(new Set(people.map((person) => person.drink)).size, 12);
   assert.ok(newPerson('One more', people).drink < 12);
 });
+
+test('an even split of a long receipt differs by one sen at most', () => {
+  const { bill } = dinner();
+  bill.items = [1690, 1450, 1390, 500, 1800, 1200, 700, 450, 380, 890].map((price) => newItem({ price }));
+  bill.charges = [newCharge('service', { price: 1045 }), newCharge('tax', { price: 690 })];
+  shareEvenly(bill);
+  const result = split(bill);
+  assert.deepEqual(result.people.map(({ total }) => total), [4062, 4062, 4061]);
+  result.people.forEach(({ total, lines, extras }) => assert.equal(total, [...lines, ...extras].reduce((all, { part }) => all + part, 0)));
+});
+
+test('even splits of random bills never differ by more than one sen', () => {
+  for (let round = 0; round < 3000; round += 1) {
+    const bill = newBill('MYR');
+    const count = 2 + Math.floor(Math.random() * 8);
+    for (let i = 0; i < count; i += 1) bill.people.push(newPerson(`P${i}`, bill.people));
+    for (let i = 0; i <= Math.random() * 20; i += 1) bill.items.push(newItem({ price: Math.round(Math.random() * 9000) }));
+    bill.charges = [newCharge('discount', { percent: Math.round(Math.random() * 20) }), newCharge('service', { percent: 10 }), newCharge('rounding', { price: -2 })];
+    shareEvenly(bill);
+    const totals = split(bill).people.map(({ total }) => total);
+    assert.ok(Math.max(...totals) - Math.min(...totals) <= 1, `${totals}`);
+    assert.equal(totals.reduce((all, total) => all + total, 0), billTotal(bill));
+  }
+});
