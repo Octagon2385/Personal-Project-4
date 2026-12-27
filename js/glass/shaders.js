@@ -174,13 +174,17 @@ void main() {
     glass = mix(glass, body, wet);
   }
 
-  // Light on the glass: a bright rim facing the sun, a fainter one opposite, and the touch.
+  // Light on the glass, as on iOS 27: a darkened edge all round, and crisp highlights
+  // along the top and bottom from a light straight above, and the touch.
   float facing = dot(out2, uSun);
-  float lip = smoothstep(0.95, 0.15, abs(d + 0.55));
-  float shine = 0.14 + 0.48 * pow(max(facing, 0.0), 2.6) + 0.24 * pow(max(-facing, 0.0), 3.4);
-  glass += lip * shine * mix(vec3(0.80), vec3(0.74, 0.60, 0.44), uNight);
-  // The glass is a touch darker just inside the rim, where light is bent away.
-  glass *= 1.0 - 0.07 * smoothstep(0.5, 1.6, -d) * smoothstep(5.0, 1.8, -d) * (1.0 - 0.6 * max(facing, 0.0));
+  float upright = -out2.y; // 1 on a top edge, -1 on a bottom one
+  float edge = smoothstep(2.6, 0.2, -d);
+  glass *= 1.0 - mix(0.20, 0.34, uNight) * edge;
+  float lip = smoothstep(1.0, 0.2, abs(d + 1.25));
+  float shine = 0.08 + 0.92 * pow(max(upright, 0.0), 2.0) + 0.55 * pow(max(-upright, 0.0), 2.0);
+  glass += lip * shine * mix(vec3(0.85), vec3(0.62, 0.55, 0.47), uNight);
+  // A soft inner shade under the edge gives the pane its depth.
+  glass *= 1.0 - 0.06 * smoothstep(1.5, 3.0, -d) * smoothstep(9.0, 3.0, -d);
   vec3 halfway = normalize(vec3(uSun * 0.9, 1.0));
   glass += pow(max(dot(normal, halfway), 0.0), 46.0) * (1.0 - inward) * mix(0.16, 0.11, uNight);
   glass += smoothstep(0.0, 1.0, rise) * rise * 0.03 * max(-facing, 0.0);

@@ -20,9 +20,9 @@ const ROSE = [{ colour: toColour('#d3205a'), end: 1 }];
 
 // How each kind of glass panel looks. `tint` is how milky it is.
 const LOOKS = {
-  button: { bevel: 8, frost: 1, clear: 0.2, bend: 0.55, shade: 0.6, tint: 0.5 },
-  bar: { bevel: 8, frost: 1, clear: 0.2, bend: 0.55, shade: 0.55, tint: 0.62 },
-  tray: { bevel: 11, frost: 1, clear: 0.1, bend: 0.55, shade: 0.7, tint: 0.58 },
+  button: { bevel: 8, frost: 1, clear: 0, bend: 0.55, shade: 0.6, tint: 0.5 },
+  bar: { bevel: 8, frost: 1, clear: 0, bend: 0.55, shade: 0.55, tint: 0.62 },
+  tray: { bevel: 11, frost: 1, clear: 0, bend: 0.55, shade: 0.7, tint: 0.58 },
   tube: { bevel: 4, frost: 1, clear: 0.2, bend: 0.7, shade: 0.4, tint: 0.36 },
   lens: { bevel: 22, frost: 0, clear: 1, bend: 1.5, shade: 1, tint: 0.02 },
 };
