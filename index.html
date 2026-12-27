@@ -38,6 +38,26 @@
     <button class="round" id="action" data-glass="button" type="button"></button>
   </header>
 
+  <!-- Shown only while a bill is being opened, until the app has downloaded. -->
+  <div class="skeleton" id="skeleton">
+    <p class="unseen" role="status">Opening the bill</p>
+    <div aria-hidden="true">
+      <div class="ghost__title"></div>
+      <div class="ghost__paper">
+        <div class="ghost ghost__row"><i></i><i></i></div>
+        <div class="ghost ghost__row"><i></i><i></i></div>
+        <div class="ghost ghost__row"><i></i><i></i></div>
+        <div class="ghost ghost__row"><i></i><i></i></div>
+        <div class="ghost ghost__row"><i></i><i></i></div>
+      </div>
+      <div class="ghost__slips">
+        <div class="ghost ghost__slip"><b></b><span><i></i><i></i></span><i></i></div>
+        <div class="ghost ghost__slip"><b></b><span><i></i><i></i></span><i></i></div>
+        <div class="ghost ghost__slip"><b></b><span><i></i><i></i></span><i></i></div>
+      </div>
+    </div>
+  </div>
+
   <main>
     <section class="home" id="home" data-screen="home" aria-label="Start">
       <div class="corner">

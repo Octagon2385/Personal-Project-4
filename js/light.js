@@ -7,5 +7,10 @@
   root.dataset.light = dark ? 'night' : 'day';
   // A shared bill, or one that was open before the page was reloaded.
   const { step } = history.state || {};
-  if (location.hash.length > 20 || (step && step !== 'home')) root.classList.add('opening');
+  const link = location.hash.length > 20;
+  if (link || (step && step !== 'home')) {
+    root.classList.add('opening');
+    // Which outline to show while the app downloads: the receipt, or everyone's slips.
+    root.dataset.opening = !link && (step === 'check' || step === 'pour') ? 'paper' : 'slips';
+  }
 })();
