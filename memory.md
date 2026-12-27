@@ -4,6 +4,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Decisions
 
+- 2026-12-27: The gingham cloth and the glass-rod scan were disliked. The table is now kopitiam marble (brass-veined at dinner), and reading is a blade of light that develops the photo while prices drip into the tube. This replaces the older note about keeping the rod.
 - 2026-12-27: Panels follow the iOS 27 look of Liquid Glass: darkened edge, crisp top and bottom highlights from a fixed light above, evenly diffused backdrop.
 - 2026-12-27: The glass panels were too bubbly. Keep them refined: a narrow, gently bent edge, a hairline rim, little glare, and only a slight swell when pressed.
 - 2026-12-27: Clearing all past bills takes two taps on the same button, since there is no undo. It removes the saved photos too.

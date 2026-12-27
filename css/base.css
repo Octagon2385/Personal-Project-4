@@ -32,7 +32,7 @@
 :root {
   --ink: #13214f;
   --ink-soft: #35477f;
-  --cloth: #b7cffb;
+  --cloth: #e2e4e7;
   --paper: #fffefa;
   --paper-ink: #1b2340;
   --paper-soft: #5d6683;
@@ -63,7 +63,7 @@
 [data-light='night'] {
   --ink: #fff1d8;
   --ink-soft: #cfc7dc;
-  --cloth: #10173a;
+  --cloth: #0c111f;
   --paper: #f3e5ca;
   --paper-ink: #2b2230;
   --paper-soft: #6a5a5c;
@@ -349,13 +349,13 @@ button:disabled { cursor: default; }
 
 .flat .table {
   background:
-    repeating-linear-gradient(90deg, rgb(70 122 240 / 0.42) 0 36px, transparent 36px 72px),
-    repeating-linear-gradient(0deg, rgb(70 122 240 / 0.42) 0 36px, transparent 36px 72px), #f7faff;
+    linear-gradient(112deg, transparent 31%, rgb(110 125 160 / 0.28) 32%, transparent 34% 63%, rgb(110 125 160 / 0.18) 64%, transparent 67%),
+    radial-gradient(120% 80% at 15% 10%, #fffaf0, #e2e4e7 60%, #d3d7df);
 }
 .flat[data-light='night'] .table {
   background:
-    repeating-linear-gradient(90deg, rgb(4 7 30 / 0.55) 0 36px, transparent 36px 72px),
-    repeating-linear-gradient(0deg, rgb(4 7 30 / 0.55) 0 36px, transparent 36px 72px), #232c5c;
+    linear-gradient(112deg, transparent 31%, rgb(196 148 78 / 0.3) 32%, transparent 34% 63%, rgb(196 148 78 / 0.18) 64%, transparent 67%),
+    radial-gradient(100% 70% at 50% 40%, #1d2238, #0c111f 70%);
 }
 .flat [data-glass] {
   background: var(--glass-back);
@@ -364,7 +364,6 @@ button:disabled { cursor: default; }
   box-shadow: inset 0 0 0 1px var(--glass-edge), 0 6px 22px rgb(15 30 90 / 0.2);
 }
 .flat .cta:not(:disabled) { background: #d3205a; }
-.flat .rod { display: none; }
 .flat .tube { background: linear-gradient(90deg, transparent var(--fill, 0%), #f4f7ff 0), linear-gradient(90deg, var(--bands, transparent, transparent)); }
 .flat :is(.slip, .tray) .seat__flat > :last-child { stroke: #b4c5ea; }
 .flat .seat { position: relative; }

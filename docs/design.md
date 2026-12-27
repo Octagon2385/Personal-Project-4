@@ -6,15 +6,15 @@ A bill is shared the way a jug is: you pour. Each person is a glass, tapping a d
 
 ## The table
 
-- **Lunch (light):** sunlit blue gingham, white receipt paper.
-- **Dinner (dark):** navy gingham by candlelight, warm paper.
+- **Lunch (light):** a pale kopitiam marble top with sun through shutters, white receipt paper.
+- **Dinner (dark):** dark marble veined with brass by candlelight, warm paper.
 
 The scheme follows the phone and can be switched on the home screen.
 
 | Token | Lunch | Dinner | Use |
 |---|---|---|---|
 | `--ink` | `#13214f` | `#fff1d8` | Words on glass |
-| `--cloth` | `#b7cffb` | `#10173a` | Behind everything |
+| `--cloth` | `#e2e4e7` | `#0c111f` | Behind everything |
 | `--paper` | `#fffefa` | `#f3e5ca` | Receipts |
 | `--paper-ink` | `#1b2340` | `#2b2230` | Words on paper |
 | `--rose` | `#c81d56` | `#ff7d9f` | The one main action |
@@ -28,6 +28,10 @@ Google Sans Flex, rounded, for the app. Red Hat Mono for anything printed on a r
 ## Layers
 
 From back to front: table canvas, paper (ordinary page elements), glass canvas, labels and buttons, messages, sheets. The glass canvas never takes taps. It bends a copy of the paper beneath it, so text seen through glass is the real text.
+
+## Reading a receipt
+
+The photo waits in shadow. A blade of light develops it from the top, found words light up in drink colours, and each price drips into the progress tube.
 
 ## Motion
 

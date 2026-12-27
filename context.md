@@ -7,7 +7,7 @@ Clink: a web app for splitting a meal bill, made for iPhone. Photograph or uploa
 ## Stack
 
 - HTML, CSS and JavaScript modules with no framework or build step.
-- WebGL 2 for the tablecloth, glasses and panels, with a plain CSS version as the fallback.
+- WebGL 2 for the marble table top, glasses and panels, with a plain CSS version as the fallback.
 - Receipts are read on the device: PP-OCRv6 tiny on ONNX Runtime Web, in a worker. No server, no keys.
 - All third-party files are in `vendor/`, with licences.
 

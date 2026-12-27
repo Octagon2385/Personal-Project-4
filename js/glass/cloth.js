@@ -1,4 +1,4 @@
-// Shaders for the tablecloth and the light that falls on it. Both canvases use them,
+// Shaders for the marble table top and the light that falls on it. Both canvases use them,
 // so what shows through the glass always matches what lies behind it.
 //
 // All positions are in CSS pixels with y pointing down.
@@ -34,7 +34,8 @@ float noise(vec2 p) {
 }`;
 
 // Slow-changing light, worked out once at low resolution.
-// Red is sun and leaf shade, green is the bright web that water throws, blue is folds in the cloth.
+// Red is sun through shutters, green is the bright web that water throws, blue is clouding in the
+// stone and alpha its veins.
 export const LIGHT_FRAGMENT = `${HEAD}
 in vec2 vPx;
 uniform float uTime;
@@ -63,57 +64,69 @@ float ripples(vec2 p, float t) {
   return clamp(0.16 / (abs(cross) + 0.09) - 0.12, 0.0, 1.4);
 }
 
+float cloud(vec2 p) {
+  float sum = 0.0;
+  float weight = 0.5;
+  for (int i = 0; i < 4; i++) {
+    sum += weight * noise(p);
+    p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1;
+    weight *= 0.5;
+  }
+  return sum;
+}
+// Veins run across the stone on a slant, bent by the clouding around them.
+float veins(vec2 p) {
+  vec2 q = p * 0.0024;
+  vec2 warp = vec2(cloud(q * 1.7), cloud(q * 1.7 + 5.2));
+  float flow = cloud(q * 1.3 + warp * 1.6);
+  float wide = pow(1.0 - abs(sin((q.x * 0.9 + q.y * 0.55 + flow * 2.6) * 3.1)), 11.0);
+  float fine = pow(1.0 - abs(sin((q.x * 0.4 - q.y * 1.1 + warp.x * 3.4) * 5.3)), 30.0);
+  return clamp(wide * smoothstep(0.22, 0.62, warp.y) + fine * 0.5 * smoothstep(0.35, 0.7, warp.x), 0.0, 1.0);
+}
+
 void main() {
   float t = uTime;
   vec2 p = vPx;
-  // Leaves between the table and the sun.
-  vec2 sway = vec2(sin(t * 0.23), cos(t * 0.19)) * 14.0;
-  float leaves = noise((p + sway) * 0.0085) * 0.62 + noise((p * mat2(0.8, 0.6, -0.6, 0.8) - sway * 1.6) * 0.019) * 0.38;
-  float sun = smoothstep(0.30, 0.62, leaves);
+  // A shuttered window: broad slanting bars of sun that drift very slowly.
+  float slant = dot(p, vec2(0.46, 0.89)) + sin(t * 0.11) * 26.0 + noise(p * 0.006 + t * 0.03) * 22.0;
+  float bars = smoothstep(-0.35, 0.55, sin(slant * 0.031));
+  float window = 1.0 - smoothstep(0.25, 0.85, length((p - vec2(uView.x * 0.2, uView.y * 0.22)) / (uView * vec2(1.05, 0.8))));
+  float sun = bars * window;
   // Candle light at dinner: warm in the middle, with a slow flicker.
   float flicker = 0.94 + 0.06 * noise(vec2(t * 2.1, 3.0)) - 0.03 * noise(vec2(t * 5.3, 9.0));
   float candle = exp(-pow(length((p - vec2(uView.x * 0.5, uView.y * 0.42)) / vec2(uView.x * 0.52 + 60.0, uView.y * 0.36)), 1.7)) * 0.86 * flicker;
   float web = ripples(p * 0.021, t * 0.8);
-  float fold = noise(vec2(p.x * 0.0042 + p.y * 0.0026, p.y * 0.0011 - p.x * 0.0007) * 2.4 + 7.0);
-  fold = mix(fold, noise(vec2(p.x * 0.0021 - p.y * 0.0062, p.x * 0.0013) * 2.0 + 21.0), 0.45);
-  color = vec4(mix(sun, clamp(candle, 0.0, 1.0), uNight), web * 0.7, fold, 1.0);
+  float fold = cloud(p * 0.0062 + 7.0);
+  color = vec4(mix(sun, clamp(candle, 0.0, 1.0), uNight), web * 0.7, fold, veins(p));
 }`;
 
-// Gives clothAt(px): the finished cloth colour at a point.
+// Gives clothAt(px): the finished colour of the table top at a point.
 export const CLOTH = `
 uniform sampler2D uLight;
 uniform vec2 uView;
 uniform float uNight;
 uniform float uSharp; // screen pixels per CSS pixel
 
-const float CHECK = 72.0;
-
 vec3 clothAt(vec2 px) {
-  vec3 light = texture(uLight, vec2(px.x, uView.y - px.y) / uView).rgb;
-  // Folds push the pattern around a little, so the checks are never ruler-straight.
-  vec2 p = px - vec2(uView.x * 0.5, 0.0);
-  p += (light.b - 0.5) * vec2(9.0, 6.0);
-  vec2 band = abs(fract(p / CHECK) - 0.5);
-  float edge = 0.75 / CHECK / uSharp + 0.004;
-  vec2 dyed = smoothstep(0.25 - edge, 0.25 + edge, band);
-  float depth = (dyed.x + dyed.y) * 0.5;
-  // Threads show most where dyed and plain ones cross.
-  float threads = sin((p.x + p.y) * 1.9) * 0.5 + sin(p.x * 3.1) * 0.25 + sin(p.y * 3.1) * 0.25;
-  depth += threads * 0.045 * (0.35 + abs(dyed.x - dyed.y));
-  float shade = (light.b - 0.5) * 0.34;
+  vec4 light = texture(uLight, vec2(px.x, uView.y - px.y) / uView);
+  float vein = light.a;
+  float mottle = light.b - 0.5;
+  // A fine speckle, so the stone does not look like plastic.
+  float grain = fract(sin(dot(floor(px * uSharp * 0.5), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
 
-  vec3 day = mix(vec3(0.975, 0.985, 1.0), vec3(0.500, 0.665, 0.965), depth * 0.94);
-  day *= mix(vec3(0.835, 0.890, 0.985), vec3(1.030, 1.018, 0.990), light.r);
-  day += light.g * vec3(0.15, 0.15, 0.125) * (0.35 + 0.65 * light.r);
-  day *= 1.0 + shade;
+  // Lunch: pale marble with blue-grey veins, warm where the sun falls.
+  vec3 day = vec3(0.885, 0.890, 0.900) + mottle * 0.15;
+  day = mix(day, vec3(0.455, 0.510, 0.620), vein * 0.9);
+  day *= mix(vec3(0.925, 0.940, 0.985), vec3(1.085, 1.060, 1.005), light.r);
+  day += light.g * light.r * vec3(0.10, 0.09, 0.06);
 
-  vec3 dusk = mix(vec3(0.115, 0.175, 0.400), vec3(0.028, 0.052, 0.175), depth);
-  dusk *= 0.62 + light.r * vec3(1.55, 0.95, 0.42);
-  dusk += light.r * light.r * mix(vec3(0.52, 0.27, 0.07), vec3(0.23, 0.10, 0.02), depth);
-  dusk += light.g * light.r * vec3(0.26, 0.15, 0.05);
-  dusk *= 1.0 + shade;
+  // Dinner: dark stone veined with brass, lit by a candle.
+  vec3 dusk = vec3(0.040, 0.058, 0.105) + mottle * 0.055;
+  dusk *= 0.75 + light.r * vec3(1.20, 0.85, 0.55);
+  dusk = mix(dusk, vec3(0.62, 0.45, 0.22) * (0.30 + 0.85 * light.r), vein * 0.66);
+  dusk += light.g * light.r * vec3(0.16, 0.09, 0.03);
 
-  return mix(day, dusk, uNight);
+  return mix(day, dusk, uNight) + grain * mix(0.022, 0.014, uNight);
 }`;
 
 // What the bottom canvas shows: the cloth, plus the shadow under the receipt.

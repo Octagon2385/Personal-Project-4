@@ -1,4 +1,5 @@
-// The photo lies on the table while a glass rod rolls down it, reading as it goes.
+// The photo lies in shadow while a blade of light runs down it. What it has read lights up,
+// and every price drips into the tube.
 import { t } from '../i18n.js';
 import { app } from '../context.js';
 import { billFromReceipt } from '../bill.js';
@@ -8,13 +9,13 @@ import { cancel, onLoading, read } from '../scan/reader.js';
 import { parseReceipt } from '../scan/receipt.js';
 import { savePhoto, settings } from '../store.js';
 import { choosePhoto, takePhoto, typeIn } from './home.js';
-import { $, s } from '../ui/dom.js';
+import { $, h, s } from '../ui/dom.js';
 import { setAction, setTitle } from '../ui/head.js';
 import { calm, enter as slide, leave as slideOut, release, wait } from '../ui/move.js';
 
 const section = $('#reading');
 const holder = $('#photo');
-const rod = $('#rod');
+const beam = $('#beam');
 const tray = $('.tray--reading');
 const say = $('#read-say');
 const tube = $('#read-tube');
@@ -24,11 +25,16 @@ const DRINKS = ['#EE3F70', '#FFB000', '#76B41C', '#1599D6', '#4450E0'];
 let turn = 0;
 let stopWatching = null;
 let marks = null;
-let waiting = [];     // lines that were read but not yet passed by the rod
-let rodAt = 0;        // 0 is the top of the photo, 1 the bottom
+let waiting = [];     // lines that were read but not yet passed by the light
+let beamAt = 0;       // 0 is the top of the photo, 1 the bottom
 let progress = 0;
-let looking = false;  // true until the words are found, when the rod only searches
+let looking = false;  // true until the words are found, when the light only searches
 let clock = 0;
+let veil = null;
+let priced = 0;       // prices dripped so far, for their colours
+
+// The beam only fades, because moving it would lose its place.
+const dim = () => beam.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' }).finished.catch(() => {});
 
 function progressTo(share) {
   progress = Math.max(progress, share);
@@ -51,7 +57,7 @@ function fit({ width, height }) {
 function place(photo) {
   holder.classList.remove('settling');
   const [width, height] = fit(photo);
-  // A copy at screen size keeps small print crisp, on the page and through the rod.
+  // A copy at screen size keeps small print crisp.
   const view = document.createElement('canvas');
   view.width = width * 2;
   view.height = height * 2;
@@ -59,28 +65,52 @@ function place(photo) {
   context.imageSmoothingQuality = 'high';
   context.drawImage(photo, 0, 0, view.width, view.height);
   marks = s('svg', { viewBox: `0 0 ${photo.width} ${photo.height}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-  holder.replaceChildren(view, marks);
+  veil = h('div', { class: 'photo__veil' });
+  holder.replaceChildren(view, veil, marks);
   return view;
 }
 
 function step(elapsed) {
   clock += elapsed;
   const box = holder.getBoundingClientRect();
-  if (looking) rodAt = 0.5 - 0.5 * Math.cos(clock * 2.1);
-  else rodAt = Math.min(progress >= 1 ? 1.08 : progress, rodAt + elapsed * 0.75);
-  rod.style.transform = `translateY(${box.top + box.height * rodAt - rod.offsetHeight / 2}px)`;
+  if (looking) beamAt = 0.5 - 0.5 * Math.cos(clock * 2.1);
+  else beamAt = Math.min(progress >= 1 ? 1.08 : progress, beamAt + elapsed * 0.75);
+  beam.style.width = `${box.width + 40}px`;
+  beam.style.transform = `translate(${box.left - 20}px, ${box.top + box.height * beamAt - beam.offsetHeight / 2}px)`;
   if (looking) return;
+  veil.style.setProperty('--read', `${Math.min(100, beamAt * 100)}%`);
   waiting = waiting.filter((line) => {
-    if (line.y > rodAt) return true;
-    mark(line);
+    if (line.y > beamAt) return true;
+    mark(line, box);
     return false;
   });
 }
 
-function mark(line) {
-  line.shape = s('polygon', { points: line.quad.map((point) => point.map((n) => n.toFixed(1)).join(',')).join(' ') });
+// A bead of drink falls from a price into the tube, where the liquid has got to.
+function drip(line, box, colour) {
+  const scale = box.width / Number(marks.viewBox.baseVal.width);
+  const [x, y] = [box.left + line.quad[1][0] * scale, box.top + line.y * box.height];
+  const end = tube.getBoundingClientRect();
+  const [toX, toY] = [end.left + end.width * progress, end.top + end.height / 2];
+  const bead = h('i', { class: 'drip', 'aria-hidden': 'true', style: { '--drink': colour } });
+  document.body.append(bead);
+  bead.animate([
+    { transform: `translate(${x}px, ${y}px) scale(0.4)` },
+    { transform: `translate(${(x + toX) / 2 + 36}px, ${Math.min(y, (y + toY) / 2) - 40}px) scale(1.25)`, offset: 0.4 },
+    { transform: `translate(${toX}px, ${toY}px) scale(0.6)` },
+  ], { duration: 640, easing: 'cubic-bezier(0.45, 0, 0.75, 0.6)' }).finished.then(() => {
+    bead.remove();
+    if (!section.hidden) app.world.splash(toX, toY, toColour(colour), { count: 4, speed: 150 });
+  });
+}
+
+function mark(line, box) {
+  const price = /\d[.,]\d{2}/.test(line.text);
+  const colour = DRINKS[priced % DRINKS.length];
+  line.shape = s('polygon', { style: `--mark: ${colour}`, points: line.quad.map((point) => point.map((n) => n.toFixed(1)).join(',')).join(' ') });
   marks.append(line.shape);
   if (/\d/.test(line.text)) feel.tick(0, 0.5);
+  if (price) { priced += 1; drip(line, box, colour); }
 }
 
 export async function enter(from, { photo, place: origin }) {
@@ -92,9 +122,10 @@ export async function enter(from, { photo, place: origin }) {
   setTitle(t('Reading the receipt'));
   setAction(null);
   say.textContent = t('Looking for the words');
-  [holder, rod, tray].forEach(release);
+  [holder, beam, tray].forEach(release);
   progress = 0;
-  rodAt = 0;
+  priced = 0;
+  beamAt = 0;
   clock = 0;
   looking = true;
   waiting = [];
@@ -104,7 +135,7 @@ export async function enter(from, { photo, place: origin }) {
   slide(tray, 'translateY(130%)');
   const view = place(photo);
   world.setPaper(holder, { picture: view });
-  rod.style.transform = 'translateY(-120px)';
+  beam.style.transform = 'translateY(-200px)';
   const box = holder.getBoundingClientRect();
   feel.rustle();
   if (origin) {
@@ -117,6 +148,7 @@ export async function enter(from, { photo, place: origin }) {
     say.textContent = share < 1 ? t('Getting the reader ready. This happens once.') : t('Looking for the words');
     progressTo(share * 0.3);
   });
+  veil.hidden = calm(); // without the moving light, the photo is simply shown
   if (!calm()) {
     await wait(420);
     if (mine !== turn) return;
@@ -129,7 +161,7 @@ export async function enter(from, { photo, place: origin }) {
       onFound: (count) => {
         if (mine !== turn) return;
         looking = false;
-        rodAt = 0;
+        beamAt = 0;
         say.textContent = t('Reading {n} lines', { n: count });
         progressTo(0.3);
       },
@@ -148,8 +180,8 @@ export async function enter(from, { photo, place: origin }) {
   if (mine !== turn) return;
   progressTo(1);
   const receipt = parseReceipt(lines, settings.currency);
-  // Let the rod finish its way down.
-  while (!calm() && rodAt < 1.05 && mine === turn) await wait(40);
+  // Let the light finish its way down.
+  while (!calm() && beamAt < 1.05 && mine === turn) await wait(40);
   if (mine !== turn) return;
   if (!receipt.items.length) {
     fail(photo, lines.length < 4 ? t('No words could be read. Try a sharper photo in better light.') : t('No dishes with prices were found. Try again with the whole receipt in view.'));
@@ -183,7 +215,8 @@ function highlight(receipt) {
 function fail(photo, text) {
   looking = false;
   app.world.onFrame.delete(step);
-  slideOut(rod, `${rod.style.transform} scale(0.9)`, { duration: 200 });
+  dim();
+  veil.style.opacity = '0';
   setTitle(t('That did not work'));
   say.textContent = text;
   tube.hidden = true;
@@ -201,18 +234,18 @@ export async function leave(next) {
   if (section.hidden) return;
   if (next === 'check') {
     // The photo stays until its dishes have moved to the typed receipt.
-    await Promise.all([slideOut(tray, 'translateY(130%)'), slideOut(rod, `${rod.style.transform} translateY(120px)`)]);
-    [tray, rod].forEach((part) => { part.style.visibility = 'hidden'; release(part); });
+    await Promise.all([slideOut(tray, 'translateY(130%)'), dim()]);
+    [tray, beam].forEach((part) => { part.style.visibility = 'hidden'; release(part); });
     return;
   }
-  await Promise.all([slideOut(tray, 'translateY(130%)'), slideOut(rod, `${rod.style.transform} scaleX(0.6)`), slideOut(holder, 'translateY(40vh) scale(0.9)')]);
+  await Promise.all([slideOut(tray, 'translateY(130%)'), dim(), slideOut(holder, 'translateY(40vh) scale(0.9)')]);
   putAway();
 }
 
 export function putAway() {
   section.hidden = true;
-  [tray, rod].forEach((part) => { part.style.visibility = ''; });
-  [tray, rod, holder].forEach(release);
+  [tray, beam].forEach((part) => { part.style.visibility = ''; });
+  [tray, beam, holder].forEach(release);
   holder.replaceChildren();
 }
 

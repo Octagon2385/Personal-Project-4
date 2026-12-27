@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#b7cffb",
-  "theme_color": "#b7cffb",
+  "background_color": "#e2e4e7",
+  "theme_color": "#e2e4e7",
   "categories": ["food", "finance", "utilities"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

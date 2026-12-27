@@ -91,7 +91,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveN
 function setLight(night, instant) {
   root.dataset.light = night ? 'night' : 'day';
   if (instant) world.night.jump(night ? 1 : 0); else world.night.target = night ? 1 : 0;
-  $('meta[name="theme-color"]').content = night ? '#10173a' : '#b7cffb';
+  $('meta[name="theme-color"]').content = night ? '#0c111f' : '#e2e4e7';
   $('#light').replaceChildren(icon(night ? 'sun' : 'candle'));
   $('#light').setAttribute('aria-label', night ? t('Switch to lunch light') : t('Switch to dinner light'));
   world.ink();
