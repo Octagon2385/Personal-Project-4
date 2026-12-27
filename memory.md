@@ -4,6 +4,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Decisions
 
+- 2026-12-27: The glass panels were too bubbly. Keep them refined: a narrow, gently bent edge, a hairline rim, little glare, and only a slight swell when pressed.
 - 2026-12-27: Clearing all past bills takes two taps on the same button, since there is no undo. It removes the saved photos too.
 
 - 2026-12-27: English and Malaysian Malay (not Indonesian), switched on the start screen. English text is the key (`t()` in `js/i18n.js`, words in `js/ms.js`), so a missing line falls back to English. First visit follows the phone's language. Receipt reading is unchanged.

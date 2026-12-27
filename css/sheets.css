@@ -37,7 +37,7 @@ dialog.closing::backdrop { opacity: 0; transition: opacity 0.22s; }
 .sheet__head h2:focus-visible { outline: none; }
 .sheet__close { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--field); box-shadow: inset 0 0 0 1px var(--field-line); }
 .sheet__body { overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; display: grid; gap: 14px; }
-.sheet .cta { z-index: auto; background: linear-gradient(#e2336b, #c4205a); box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.55), inset 0 -8px 14px rgb(120 0 48 / 0.35), 0 6px 16px rgb(200 30 90 / 0.3); width: 100%; }
+.sheet .cta { z-index: auto; background: linear-gradient(#e2336b, #c4205a); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 4px 12px rgb(200 30 90 / 0.22); width: 100%; }
 .sheet .cta.pressed { scale: 0.98; }
 .sheet .pill { z-index: auto; background: var(--field); box-shadow: inset 0 0 0 1px var(--field-line); }
 .sheet .pill.pressed { scale: 0.97; }

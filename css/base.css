@@ -181,9 +181,9 @@ button:focus-visible { border-radius: 14px; }
   letter-spacing: -0.005em;
   text-shadow: 0 1px 2px rgb(110 0 40 / 0.45);
 }
-/* Glass swells a little under a finger instead of shrinking away from it. */
-[data-glass]:is(button).pressed { scale: 1.05; transition-duration: 0.18s; transition-timing-function: var(--out); }
-.round[data-glass].pressed { scale: 1.12; }
+/* Glass swells very slightly under a finger instead of shrinking away from it. */
+[data-glass]:is(button).pressed { scale: 1.02; transition-duration: 0.18s; transition-timing-function: var(--out); }
+.round[data-glass].pressed { scale: 1.05; }
 button:disabled { cursor: default; }
 .cta:disabled { color: var(--ink-soft); text-shadow: none; }
 .link {
@@ -261,7 +261,7 @@ button:disabled { cursor: default; }
   right: calc(var(--side) + 8px);
   bottom: calc(var(--keyboard) + var(--safe-bottom));
   padding: 16px;
-  border-radius: 36px;
+  border-radius: 28px;
   transition: bottom 0.3s var(--out);
 }
 .tray .cta { width: 100%; }

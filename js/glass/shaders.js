@@ -122,7 +122,7 @@ void main() {
   float far = shape(vPx - vec2(0.0, 12.0) + uSun * 5.0);
   float dark = uShade * (0.13 * exp(-max(close, 0.0) * 0.30) + 0.20 * smoothstep(30.0, -12.0, far));
   vec4 outside = vec4(mix(vec3(0.05, 0.12, 0.34), vec3(0.0, 0.01, 0.04), uNight) * dark, dark);
-  float focus = exp(-pow((d - 6.0) / 4.5, 2.0)) * pow(max(dot(out2, -uSun), 0.0), 3.0);
+  float focus = exp(-pow((d - 6.0) / 4.5, 2.0)) * pow(max(dot(out2, -uSun), 0.0), 3.0) * 0.4;
   outside.rgb += focus * uShade * mix(vec3(0.20, 0.20, 0.17), vec3(0.16, 0.10, 0.04), uNight);
   if (cover <= 0.0) { color = outside * uAlpha; return; }
 
@@ -169,21 +169,21 @@ void main() {
     }
     float thick = sqrt(max(1.0 - across * across, 0.0));
     vec3 body = mix(steep(soft, drink, 0.5 + 0.7 * thick), drink * mix(1.05, 1.0, uNight), mix(0.55, 0.88, uNight));
-    body += drink * 0.25 * smoothstep(0.1, 1.0, across) * thick;
-    body = mix(body, vec3(1.0), 0.16 * smoothstep(-0.30, -0.62, across) * smoothstep(-0.98, -0.70, across));
+    body += drink * 0.14 * smoothstep(0.1, 1.0, across) * thick;
+    body = mix(body, vec3(1.0), 0.07 * smoothstep(-0.30, -0.62, across) * smoothstep(-0.98, -0.70, across));
     glass = mix(glass, body, wet);
   }
 
   // Light on the glass: a bright rim facing the sun, a fainter one opposite, and the touch.
   float facing = dot(out2, uSun);
-  float lip = smoothstep(1.15, 0.25, abs(d + 0.75));
-  float shine = 0.16 + 0.95 * pow(max(facing, 0.0), 2.6) + 0.62 * pow(max(-facing, 0.0), 3.4);
+  float lip = smoothstep(0.95, 0.15, abs(d + 0.55));
+  float shine = 0.14 + 0.48 * pow(max(facing, 0.0), 2.6) + 0.24 * pow(max(-facing, 0.0), 3.4);
   glass += lip * shine * mix(vec3(0.80), vec3(0.74, 0.60, 0.44), uNight);
   // The glass is a touch darker just inside the rim, where light is bent away.
-  glass *= 1.0 - 0.16 * smoothstep(0.5, 1.6, -d) * smoothstep(5.0, 1.8, -d) * (1.0 - 0.6 * max(facing, 0.0));
+  glass *= 1.0 - 0.07 * smoothstep(0.5, 1.6, -d) * smoothstep(5.0, 1.8, -d) * (1.0 - 0.6 * max(facing, 0.0));
   vec3 halfway = normalize(vec3(uSun * 0.9, 1.0));
-  glass += pow(max(dot(normal, halfway), 0.0), 46.0) * (1.0 - inward) * mix(0.55, 0.38, uNight);
-  glass += smoothstep(0.0, 1.0, rise) * rise * 0.10 * max(-facing, 0.0);
+  glass += pow(max(dot(normal, halfway), 0.0), 46.0) * (1.0 - inward) * mix(0.16, 0.11, uNight);
+  glass += smoothstep(0.0, 1.0, rise) * rise * 0.03 * max(-facing, 0.0);
   glass += near * mix(vec3(0.42), vec3(0.42, 0.34, 0.26), uNight);
   color = mix(outside, vec4(glass, 1.0), cover) * uAlpha;
 }`;
