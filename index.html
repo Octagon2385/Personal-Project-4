@@ -33,14 +33,14 @@
   <noscript><p class="plain-note">Clink needs JavaScript to read receipts and split bills. Please turn it on and reload.</p></noscript>
 
   <header class="head" id="head" hidden>
-    <button class="round" id="back" data-glass="button" type="button" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
+    <button data-t-attr="aria-label" class="round" id="back" data-glass="button" type="button" aria-label="Back"><svg class="icon"><use href="#i-back"/></svg></button>
     <h1 class="title" id="title" data-glass="bar" tabindex="-1"><span class="title__text"></span></h1>
     <button class="round" id="action" data-glass="button" type="button"></button>
   </header>
 
   <!-- Shown only while a bill is being opened, until the app has downloaded. -->
   <div class="skeleton" id="skeleton">
-    <p class="unseen" role="status">Opening the bill</p>
+    <p class="unseen" role="status" data-t>Opening the bill</p>
     <div aria-hidden="true">
       <div class="ghost__title"></div>
       <div class="ghost__paper">
@@ -59,83 +59,84 @@
   </div>
 
   <main>
-    <section class="home" id="home" data-screen="home" aria-label="Start">
+    <section data-t-attr="aria-label" class="home" id="home" data-screen="home" aria-label="Start">
       <div class="corner">
-        <button class="round" id="tilt" data-glass="button" type="button" aria-pressed="false" aria-label="Let the drinks move with your phone" hidden><svg class="icon"><use href="#i-tilt"/></svg></button>
-        <button class="round" id="sound" data-glass="button" type="button" aria-pressed="true" aria-label="Sound"><svg class="icon"><use href="#i-sound"/></svg></button>
-        <button class="round" id="light" data-glass="button" type="button" aria-label="Switch to dinner light"><svg class="icon"><use href="#i-candle"/></svg></button>
+        <button data-t-attr="aria-label" class="round" id="tilt" data-glass="button" type="button" aria-pressed="false" aria-label="Let the drinks move with your phone" hidden><svg class="icon"><use href="#i-tilt"/></svg></button>
+        <button data-t-attr="aria-label" class="round" id="sound" data-glass="button" type="button" aria-pressed="true" aria-label="Sound"><svg class="icon"><use href="#i-sound"/></svg></button>
+        <button data-t-attr="aria-label" class="round" id="light" data-glass="button" type="button" aria-label="Switch to dinner light"><svg class="icon"><use href="#i-candle"/></svg></button>
+        <button class="speak" id="language" data-glass="button" type="button" role="switch" aria-checked="false" aria-label="Bahasa Malaysia"><span aria-hidden="true">EN</span><span aria-hidden="true">BM</span></button>
       </div>
       <h1 class="logo" id="logo"><span class="unseen">Clink</span>
         <svg viewBox="0 0 1000 380" aria-hidden="true"><path id="straw" d="M 250 158 C 240 100 200 62 155 66 C 85 72 45 145 45 222 C 45 305 95 362 165 362 C 235 362 290 310 322 245 C 350 188 376 130 372 92 C 368 50 316 50 311 98 C 306 140 306 240 314 300 C 320 345 343 364 370 362 C 404 358 424 318 434 268 C 440 236 448 206 472 206 C 498 206 500 236 500 262 L 500 300 C 500 340 512 362 536 362 C 566 362 574 330 577 290 C 580 240 598 206 636 206 C 676 206 684 240 684 275 L 684 305 C 684 342 696 362 720 362 C 756 362 784 310 806 240 C 826 180 842 130 838 92 C 834 50 782 50 777 98 C 772 140 772 260 772 322 C 772 380 836 380 838 326 C 840 280 852 236 888 222 C 930 208 950 250 922 274 C 904 288 882 290 866 290 C 910 296 918 332 932 354"/><circle cx="478" cy="112" r="27"/></svg>
       </h1>
       <div class="toys" id="toys">
-        <button class="toy" type="button" aria-label="Clink the lime drink"><span class="seat"></span></button>
-        <button class="toy" type="button" aria-label="Clink the lemon tea"><span class="seat"></span></button>
-        <button class="toy" type="button" aria-label="Clink the rose syrup"><span class="seat"></span></button>
+        <button data-t-attr="aria-label" class="toy" type="button" aria-label="Clink the lime drink"><span class="seat"></span></button>
+        <button data-t-attr="aria-label" class="toy" type="button" aria-label="Clink the lemon tea"><span class="seat"></span></button>
+        <button data-t-attr="aria-label" class="toy" type="button" aria-label="Clink the rose syrup"><span class="seat"></span></button>
       </div>
-      <p class="promise">Split the bill by what everyone had.</p>
+      <p class="promise" data-t>Split the bill by what everyone had.</p>
       <div class="start">
-        <button class="cta" id="take-photo" data-glass="button" type="button"><svg class="icon"><use href="#i-camera"/></svg><span>Photograph the receipt</span></button>
-        <button class="pill" id="upload" data-glass="button" type="button"><svg class="icon"><use href="#i-photo"/></svg><span>Upload a photo</span></button>
-        <button class="pill" id="type-in" data-glass="button" type="button"><svg class="icon"><use href="#i-pencil"/></svg><span>Type it in</span></button>
+        <button class="cta" id="take-photo" data-glass="button" type="button"><svg class="icon"><use href="#i-camera"/></svg><span data-t>Photograph the receipt</span></button>
+        <button class="pill" id="upload" data-glass="button" type="button"><svg class="icon"><use href="#i-photo"/></svg><span data-t>Upload a photo</span></button>
+        <button class="pill" id="type-in" data-glass="button" type="button"><svg class="icon"><use href="#i-pencil"/></svg><span data-t>Type it in</span></button>
       </div>
       <div class="more">
-        <button class="link" id="sample" type="button">Try a sample receipt</button>
-        <button class="link" id="past" type="button" hidden>Past bills</button>
+        <button class="link" id="sample" type="button" data-t>Try a sample receipt</button>
+        <button class="link" id="past" type="button" hidden data-t>Past bills</button>
       </div>
       <input class="unseen" id="camera-file" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
       <input class="unseen" id="photo-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
     </section>
 
-    <section class="reading" id="reading" data-screen="read" aria-label="Reading the receipt" hidden>
+    <section data-t-attr="aria-label" class="reading" id="reading" data-screen="read" aria-label="Reading the receipt" hidden>
       <div class="photo" id="photo"></div>
       <div class="rod" id="rod" data-glass="lens" aria-hidden="true"></div>
       <div class="tray tray--reading" data-glass="tray">
         <p class="say" id="read-say" role="status"></p>
-        <div class="tube" id="read-tube" data-glass="tube" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
+        <div data-t-attr="aria-label" class="tube" id="read-tube" data-glass="tube" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"></div>
         <div class="tray__buttons" id="read-again" hidden>
-          <button class="cta" id="read-retake" data-glass="button" type="button"><span>Take another photo</span></button>
-          <button class="pill" id="read-upload" data-glass="button" type="button"><span>Upload a photo</span></button>
-          <button class="pill" id="read-type" data-glass="button" type="button"><span>Type it in</span></button>
+          <button class="cta" id="read-retake" data-glass="button" type="button"><span data-t>Take another photo</span></button>
+          <button class="pill" id="read-upload" data-glass="button" type="button"><span data-t>Upload a photo</span></button>
+          <button class="pill" id="read-type" data-glass="button" type="button"><span data-t>Type it in</span></button>
         </div>
       </div>
     </section>
 
-    <section class="bill" id="bill" data-screen="check pour" aria-label="Receipt" hidden>
+    <section data-t-attr="aria-label" class="bill" id="bill" data-screen="check pour" aria-label="Receipt" hidden>
       <div class="scroll" id="scroll">
         <article class="paper" id="paper" data-paper="torn"></article>
       </div>
       <div class="tray" id="tray" data-glass="tray">
         <div class="check-tray" id="check-tray">
           <p class="say" id="check-say" role="status"></p>
-          <button class="cta" id="looks-right" data-glass="button" type="button"><span>Looks right</span></button>
+          <button class="cta" id="looks-right" data-glass="button" type="button"><span data-t>Looks right</span></button>
         </div>
         <div class="pour-tray" id="pour-tray">
           <div class="tube" id="bill-tube" data-glass="tube" aria-hidden="true"></div>
           <div class="left">
             <p class="left__say" id="left-say" role="status"></p>
-            <button class="chip" id="split-rest" type="button">Split the rest evenly</button>
+            <button class="chip" id="split-rest" type="button" data-t>Split the rest evenly</button>
           </div>
-          <div class="mates" id="mates" role="group" aria-label="Whose dishes are you tapping?"></div>
+          <div data-t-attr="aria-label" class="mates" id="mates" role="group" aria-label="Whose dishes are you tapping?"></div>
         </div>
       </div>
-      <button class="cta cta--settle" id="settle-up" data-glass="button" type="button" hidden><span>Settle up</span></button>
+      <button class="cta cta--settle" id="settle-up" data-glass="button" type="button" hidden><span data-t>Settle up</span></button>
     </section>
 
-    <section class="people" id="people" data-screen="people" aria-label="Who's at the table?" hidden>
+    <section data-t-attr="aria-label" class="people" id="people" data-screen="people" aria-label="Who's at the table?" hidden>
       <ul class="places" id="places"></ul>
-      <p class="people__hint" id="people-hint">Add everyone who shares this bill. Each person gets a glass.</p>
+      <p class="people__hint" id="people-hint" data-t>Add everyone who shares this bill. Each person gets a glass.</p>
       <div class="tray tray--names" data-glass="tray">
-        <div class="regulars" id="regulars" role="group" aria-label="People you've eaten with"></div>
+        <div data-t-attr="aria-label" class="regulars" id="regulars" role="group" aria-label="People you've eaten with"></div>
         <form class="add-name" id="add-name">
-          <input class="field" id="name-input" type="text" placeholder="Add a name" aria-label="Name" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
-          <button class="round" data-glass="button" type="submit" aria-label="Add this person"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <input data-t-attr="aria-label placeholder" class="field" id="name-input" type="text" placeholder="Add a name" aria-label="Name" maxlength="40" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
+          <button data-t-attr="aria-label" class="round" data-glass="button" type="submit" aria-label="Add this person"><svg class="icon"><use href="#i-plus"/></svg></button>
         </form>
-        <button class="cta" id="start-pouring" data-glass="button" type="button"><span>Start pouring</span></button>
+        <button class="cta" id="start-pouring" data-glass="button" type="button"><span data-t>Start pouring</span></button>
       </div>
     </section>
 
-    <section class="settle" id="settle" data-screen="settle" aria-label="Everyone's share" hidden>
+    <section data-t-attr="aria-label" class="settle" id="settle" data-screen="settle" aria-label="Everyone's share" hidden>
       <div class="scroll" id="settle-scroll">
         <p class="settle__say" id="settle-say"></p>
         <ul class="slips" id="slips"></ul>
@@ -147,23 +148,23 @@
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
   <div class="unseen" id="announce" aria-live="polite"></div>
 
-  <dialog class="camera" id="camera" aria-label="Photograph the receipt">
+  <dialog data-t-attr="aria-label" class="camera" id="camera" aria-label="Photograph the receipt">
     <video id="viewfinder" playsinline muted autoplay></video>
     <svg class="edges" id="edges" aria-hidden="true"><path/></svg>
-    <p class="camera__say" id="camera-say">Fit the whole receipt in</p>
+    <p class="camera__say" id="camera-say" data-t>Fit the whole receipt in</p>
     <div class="camera__bar">
-      <button class="lens-button" id="camera-library" type="button" aria-label="Choose a photo instead"><svg class="icon"><use href="#i-photo"/></svg></button>
-      <button class="shutter" id="shutter" type="button" aria-label="Take the photo"><span></span></button>
-      <button class="lens-button" id="torch" type="button" aria-label="Torch" aria-pressed="false" hidden><svg class="icon"><use href="#i-flash"/></svg></button>
+      <button data-t-attr="aria-label" class="lens-button" id="camera-library" type="button" aria-label="Choose a photo instead"><svg class="icon"><use href="#i-photo"/></svg></button>
+      <button data-t-attr="aria-label" class="shutter" id="shutter" type="button" aria-label="Take the photo"><span></span></button>
+      <button data-t-attr="aria-label" class="lens-button" id="torch" type="button" aria-label="Torch" aria-pressed="false" hidden><svg class="icon"><use href="#i-flash"/></svg></button>
     </div>
-    <button class="lens-button camera__close" id="camera-close" type="button" aria-label="Close the camera"><svg class="icon"><use href="#i-close"/></svg></button>
+    <button data-t-attr="aria-label" class="lens-button camera__close" id="camera-close" type="button" aria-label="Close the camera"><svg class="icon"><use href="#i-close"/></svg></button>
   </dialog>
 
   <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
     <div class="sheet__grip" aria-hidden="true"></div>
     <header class="sheet__head">
       <h2 id="sheet-title" tabindex="-1"></h2>
-      <button class="sheet__close" id="sheet-close" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <button data-t-attr="aria-label" class="sheet__close" id="sheet-close" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
     </header>
     <div class="sheet__body" id="sheet-body"></div>
   </dialog>

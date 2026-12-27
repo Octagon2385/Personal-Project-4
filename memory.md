@@ -4,6 +4,8 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Decisions
 
+- 2026-12-27: English and Malaysian Malay (not Indonesian), switched on the start screen. English text is the key (`t()` in `js/i18n.js`, words in `js/ms.js`), so a missing line falls back to English. First visit follows the phone's language. Receipt reading is unchanged.
+
 - 2026-12-27: Opening a shared or reloaded bill shows a skeleton, written into `index.html` so it appears before the scripts arrive. The reading screen keeps its rod and tube.
 - 2026-12-26: Receipts are read on the phone, not by a cloud service. No key to hide on a static site, no cost, private, and it works offline. The price is a 21 MB first download.
 - 2026-12-26: The receipt parser trusts arithmetic over labels, because labels are often misread. It tries several readings and keeps the cheapest one whose dishes and charges reach a printed total.

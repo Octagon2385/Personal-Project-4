@@ -1,4 +1,5 @@
 // Who's at the table. Every name drops a glass on the cloth.
+import { t } from '../i18n.js';
 import { app } from '../context.js';
 import { DRINKS, newPerson, removePerson } from '../bill.js';
 import * as feel from '../feel.js';
@@ -17,7 +18,7 @@ const chips = $('#regulars');
 
 export function enter() {
   section.hidden = false;
-  setTitle("Who's at the table?");
+  setTitle(t("Who's at the table?"));
   setAction(null);
   release(tray);
   slide(tray, 'translateY(130%)', { delay: 40 });
@@ -57,7 +58,7 @@ function render() {
       fresh.push([person, place, seat]);
     }
     place.querySelector('.place__name').textContent = person.name;
-    place.firstElementChild.setAttribute('aria-label', `${person.name}, ${DRINKS[person.drink].name}. Change`);
+    place.firstElementChild.setAttribute('aria-label', t('{name}, {drink}. Change', { name: person.name, drink: t(DRINKS[person.drink].name) }));
     places.append(place);
   });
   old.forEach((place) => place.remove());
@@ -98,9 +99,10 @@ function suggest() {
   const here = new Set(bill.people.map(({ name }) => name.toLowerCase()));
   const known = regulars().filter(({ name }) => !here.has(name.toLowerCase()));
   const list = [];
-  if (!here.has('me') && !known.some(({ name }) => name.toLowerCase() === 'me')) list.push({ name: 'Me' });
-  list.push(...known.slice(0, 12), { name: `Guest ${bill.people.filter(({ name }) => /^guest \d+$/i.test(name)).length + 1}` });
-  chips.replaceChildren(...list.map((person) => h('button', { class: 'chip', type: 'button', 'aria-label': `Add ${person.name}`, onclick: () => add(person.name, person.drink) }, person.name)));
+  const me = ['me', 'saya']; // either language
+  if (!me.some((one) => here.has(one)) && !known.some(({ name }) => me.includes(name.toLowerCase()))) list.push({ name: t('Me') });
+  list.push(...known.slice(0, 12), { name: t('Guest {n}', { n: bill.people.filter(({ name }) => /^(guest|tetamu) \d+$/i.test(name)).length + 1 }) });
+  chips.replaceChildren(...list.map((person) => h('button', { class: 'chip', type: 'button', 'aria-label': t('Add {name}', { name: person.name }), onclick: () => add(person.name, person.drink) }, person.name)));
 }
 
 function add(name, drink) {
@@ -110,7 +112,7 @@ function add(name, drink) {
   bill.people.push(person);
   feel.unlock();
   render();
-  announce(`${name} is at the table`);
+  announce(t('{name} is at the table', { name }));
   app.save();
 }
 
@@ -145,14 +147,14 @@ export function edit(person, done = () => {}) {
     app.save();
     done();
   };
-  const name = h('input', { class: 'field', type: 'text', 'aria-label': 'Name', maxlength: 40, autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', value: person.name });
+  const name = h('input', { class: 'field', type: 'text', 'aria-label': t('Name'), maxlength: 40, autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', value: person.name });
   name.addEventListener('input', () => { person.name = name.value.trim().replace(/\s+/g, ' ') || person.name; setSheetTitle(person.name); refresh(); });
   name.addEventListener('keydown', (event) => { if (event.key === 'Enter') closeSheet(); });
-  const drinks = h('fieldset', { class: 'drinks' }, h('legend', { class: 'unseen' }, 'Drink'), DRINKS.map((drink, i) => {
+  const drinks = h('fieldset', { class: 'drinks' }, h('legend', { class: 'unseen' }, t('Drink')), DRINKS.map((drink, i) => {
     const choice = h('input', { type: 'radio', name: 'drink', value: String(i), checked: i === person.drink });
     choice.addEventListener('change', () => { person.drink = i; feel.pour(0.4, 0.3); feel.buzz(); refresh(); });
     const taken = bill.people.some((other) => other !== person && other.drink === i);
-    return h('label', { class: 'drink' }, choice, miniGlass(drink.colour, taken ? '0.15' : '0.72'), h('span', {}, drink.name));
+    return h('label', { class: 'drink' }, choice, miniGlass(drink.colour, taken ? '0.15' : '0.72'), h('span', {}, t(drink.name)));
   }));
   const gone = h('button', { class: 'pill danger', type: 'button', onclick: () => {
     removePerson(bill, person.id);
@@ -162,6 +164,6 @@ export function edit(person, done = () => {}) {
     if (!section.hidden) render();
     app.save();
     done(true);
-  } }, 'Remove from this bill');
+  } }, t('Remove from this bill'));
   openSheet(person.name, [name, drinks, gone]);
 }

@@ -1,4 +1,5 @@
 // Pouring: choose a glass, tap a dish, and its price runs into that glass.
+import { t } from '../i18n.js';
 import { app } from '../context.js';
 import { canSeparate, separate, split } from '../bill.js';
 import * as feel from '../feel.js';
@@ -44,7 +45,7 @@ export function enter(from) {
   settleUp.hidden = true;
   finished = false;
   [paper, tray].forEach(release);
-  setAction('pencil', 'Correct the receipt', () => app.go('check'));
+  setAction('pencil', t('Correct the receipt'), () => app.go('check'));
   scroll.scrollTop = 0;
   // The tube starts as it was, then follows every change.
   ends = new Map();
@@ -100,9 +101,9 @@ function renderMates() {
   const { bill, world } = app;
   const everyone = h('button', { class: 'mate mate--all', type: 'button', 'data-id': 'all' },
     h('span', { class: 'seat' }, h('span', { class: 'cluster' }, bill.people.slice(0, 3).map((person) => { const drop = bead(person); drop.textContent = ''; return drop; }))),
-    h('span', { class: 'mate__name' }, 'Everyone'), h('span', { class: 'mate__part' }, '\u00a0'));
-  const add = h('button', { class: 'mate mate--add', type: 'button', 'aria-label': 'Add or change people', onclick: () => app.go('people') },
-    h('span', { class: 'seat' }, icon('plus')), h('span', { class: 'mate__name' }, 'People'), h('span', { class: 'mate__part' }, '\u00a0'));
+    h('span', { class: 'mate__name' }, t('Everyone')), h('span', { class: 'mate__part' }, '\u00a0'));
+  const add = h('button', { class: 'mate mate--add', type: 'button', 'aria-label': t('Add or change people'), onclick: () => app.go('people') },
+    h('span', { class: 'seat' }, icon('plus')), h('span', { class: 'mate__name' }, t('People')), h('span', { class: 'mate__part' }, '\u00a0'));
   mates.replaceChildren(everyone, ...bill.people.map((person) => {
     const seat = h('span', { class: 'seat' }, world.flat && miniGlass());
     const element = h('button', { class: 'mate', type: 'button', 'data-id': person.id }, seat, h('span', { class: 'mate__name' }, person.name), h('span', { class: 'mate__part' }));
@@ -122,8 +123,11 @@ function choose(id, { quiet = false } = {}) {
   app.chosen = id;
   mates.querySelectorAll('.mate:not(.mate--add)').forEach((mate) => mate.setAttribute('aria-pressed', String(mate.dataset.id === id)));
   bill.people.forEach((person) => { const glass = glassOf(person); if (glass) glass.chosen.target = person.id === id ? 1 : 0; });
-  if (id === 'all') setTitle('Tap what everyone shared');
-  else setTitle('Tap what ', h('b', {}, personById(id).name), ' had');
+  if (id === 'all') setTitle(t('Tap what everyone shared'));
+  else {
+    const [before, after] = t('Tap what {name} had').split('{name}');
+    setTitle(before, h('b', {}, personById(id).name), after);
+  }
   if (quiet) return;
   const mate = mates.querySelector(`[data-id="${id}"]`);
   mate?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
@@ -191,8 +195,10 @@ function drawRow(item) {
     drops.push(old.get(key) || h('span', { class: 'bead bead--more', 'data-id': key }, `+${sharers.length - 2}`));
   }
   if (drops.length !== who.children.length || drops.some((drop, i) => who.children[i] !== drop)) who.replaceChildren(...drops);
-  who.setAttribute('aria-label', `${dishName(bill, item)}, shared by ${names(sharers)}. Change the shares`);
-  button.setAttribute('aria-label', `${dishName(bill, item)}, ${format(item.price, bill.currency)}. ${sharers.length ? `Had by ${names(sharers)}` : 'Not taken yet'}`);
+  who.setAttribute('aria-label', t('{dish}, shared by {names}. Change the shares', { dish: dishName(bill, item), names: names(sharers) }));
+  button.setAttribute('aria-label', sharers.length
+    ? t('{dish}, {price}. Had by {names}', { dish: dishName(bill, item), price: format(item.price, bill.currency), names: names(sharers) })
+    : t('{dish}, {price}. Not taken yet', { dish: dishName(bill, item), price: format(item.price, bill.currency) }));
   const colours = sharers.map(drinkOf);
   if (colours.length) button.style.setProperty('--wash', colours.length > 1 ? colours.join(', ') : `${colours[0]}, ${colours[0]}`);
 }
@@ -236,7 +242,7 @@ function toggle(item, row, event) {
   drawRow(item);
   update();
   const sharers = bill.people.filter((person) => item.shares[person.id]);
-  announce(sharers.length ? `${dishName(bill, item)}: ${names(sharers)}` : `${dishName(bill, item)}: nobody yet`);
+  announce(sharers.length ? `${dishName(bill, item)}: ${names(sharers)}` : t('{dish}: nobody yet', { dish: dishName(bill, item) }));
 }
 
 function update({ first = false } = {}) {
@@ -252,9 +258,9 @@ function update({ first = false } = {}) {
   if (first) levels(); else levelTimer = window.setTimeout(levels, calm() ? 0 : 250);
   const untouched = result.openItems > 0 && !bill.items.some((item) => Object.keys(item.shares).length);
   const done = result.openItems === 0 && bill.items.some((item) => Object.keys(item.shares).length);
-  leftSay.textContent = done ? 'All poured' : `${format(result.open, bill.currency)} left`;
+  leftSay.textContent = done ? t('All poured') : t('{amount} left', { amount: format(result.open, bill.currency) });
   rest.hidden = done;
-  rest.textContent = untouched ? 'Split it all evenly' : 'Split the rest evenly';
+  rest.textContent = untouched ? t('Split it all evenly') : t('Split the rest evenly');
   if (done !== finished) {
     finished = done;
     section.classList.toggle('pouring-done', done);
@@ -262,7 +268,7 @@ function update({ first = false } = {}) {
       settleUp.hidden = false;
       release(settleUp);
       slide(settleUp, 'translateY(130%) scale(0.7)', { delay: first ? 500 : 380, duration: 900 });
-      if (!first) { window.setTimeout(() => { if (finished) { feel.chime(); feel.buzz(true); app.world.panel(tube).slosh.speed += 16; } }, 460); announce('Everything is poured. You can settle up.'); }
+      if (!first) { window.setTimeout(() => { if (finished) { feel.chime(); feel.buzz(true); app.world.panel(tube).slosh.speed += 16; } }, 460); announce(t('Everything is poured. You can settle up.')); }
     } else slideOut(settleUp, 'translateY(160%) scale(0.8)').then(() => { if (!finished) { settleUp.hidden = true; } release(settleUp); });
   }
   app.world.ink();
@@ -400,7 +406,7 @@ rest.addEventListener('click', () => {
   seen.forEach(([item, row], i) => flow(item, {}, spout(row), { delay: i * 0.075, quiet: i > 0 }));
   open.forEach((item, i) => window.setTimeout(() => { if (app.bill === bill) drawRow(item); }, calm() ? 0 : Math.min(i, 12) * 60));
   update();
-  toast(`${open.length} ${open.length === 1 ? 'dish' : 'dishes'} split evenly`, { label: 'Undo', act: () => {
+  toast(open.length === 1 ? t('1 dish split evenly') : t('{n} dishes split evenly', { n: open.length }), { label: t('Undo'), act: () => {
     if (app.bill !== bill) return;
     JSON.parse(before).forEach((shares, i) => { if (bill.items[i]) bill.items[i].shares = shares; });
     bill.items.forEach(drawRow);
@@ -440,8 +446,8 @@ function openDish(item) {
     };
     const count = h('b', { 'aria-live': 'polite' });
     const share = h('span', { class: 'sharer__part' });
-    const less = h('button', { type: 'button', 'aria-label': `Less for ${person.name}`, onclick: change(-1) }, icon('minus'));
-    const more = h('button', { type: 'button', 'aria-label': `More for ${person.name}`, onclick: change(1) }, icon('plus'));
+    const less = h('button', { type: 'button', 'aria-label': t('Less for {name}', { name: person.name }), onclick: change(-1) }, icon('minus'));
+    const more = h('button', { type: 'button', 'aria-label': t('More for {name}', { name: person.name }), onclick: change(1) }, icon('plus'));
     parts.set(person.id, { count, share, less });
     list.append(h('div', { class: 'sharer' }, bead(person), h('span', { class: 'sharer__name' }, person.name), share, h('div', { class: 'stepper' }, less, count, more)));
   });
@@ -453,19 +459,19 @@ function openDish(item) {
     flow(item, before, spout(rowOf(item)), { quiet: true });
   };
   openSheet(`${dishName(bill, item)}, ${format(item.price, bill.currency)}`, [
-    h('p', { class: 'sheet__quiet' }, 'Give someone 2 if they had twice as much.'),
+    h('p', { class: 'sheet__quiet' }, t('Give someone 2 if they had twice as much.')),
     list,
     h('div', { class: 'sheet__row' },
-      h('button', { class: 'pill', type: 'button', onclick: set(() => Object.fromEntries(bill.people.map((person) => [person.id, 1]))) }, 'Split evenly'),
-      h('button', { class: 'pill', type: 'button', onclick: set(() => ({})) }, 'Nobody')),
+      h('button', { class: 'pill', type: 'button', onclick: set(() => Object.fromEntries(bill.people.map((person) => [person.id, 1]))) }, t('Split evenly')),
+      h('button', { class: 'pill', type: 'button', onclick: set(() => ({})) }, t('Nobody'))),
     canSeparate(item) && h('button', { class: 'pill', type: 'button', onclick: () => {
       const { quantity } = item;
       separate(bill, item.id);
       closeSheet();
       build();
       app.save();
-      toast(`Now ${quantity} separate lines`);
-    } }, `Separate into ${item.quantity} lines`),
+      toast(t('Now {n} separate lines', { n: quantity }));
+    } }, t('Separate into {n} lines', { n: item.quantity })),
   ].filter(Boolean));
   refresh();
 }
@@ -477,11 +483,11 @@ function openPerson(person) {
   const { lines, extras, total } = part(person);
   const line = (label, amount) => h('div', { class: 'sharer', style: { 'grid-template-columns': '1fr auto', 'min-height': '40px' } }, h('span', { style: { 'font-weight': 560 } }, label), h('span', { class: 'sharer__part' }, plain(amount, bill.currency)));
   openSheet(`${person.name}, ${format(total, bill.currency)}`, [
-    lines.length ? h('div', {}, lines.map((entry) => line(`${dishName(bill, entry.item)}${entry.sharers > 1 ? `, ${entry.weight} of ${entry.outOf} shares` : ''}`, entry.part)), extras.map((entry) => line(entry.charge.label, entry.part)))
-      : h('p', {}, `Nothing in this glass yet. Tap a dish to pour it for ${person.name}.`),
+    lines.length ? h('div', {}, lines.map((entry) => line(entry.sharers > 1 ? t('{dish}, {weight} of {total} shares', { dish: dishName(bill, entry.item), weight: entry.weight, total: entry.outOf }) : dishName(bill, entry.item), entry.part)), extras.map((entry) => line(t(entry.charge.label), entry.part)))
+      : h('p', {}, t('Nothing in this glass yet. Tap a dish to pour it for {name}.', { name: person.name })),
     h('button', { class: 'pill', type: 'button', onclick: () => edit(person, (gone) => {
       if (section.hidden) return;
       if (gone && bill.people.length < 2) app.go('people'); else build();
-    }) }, 'Change name or drink'),
+    }) }, t('Change name or drink')),
   ]);
 }

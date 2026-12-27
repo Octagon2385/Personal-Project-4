@@ -1,4 +1,5 @@
 // The photo lies on the table while a glass rod rolls down it, reading as it goes.
+import { t } from '../i18n.js';
 import { app } from '../context.js';
 import { billFromReceipt } from '../bill.js';
 import * as feel from '../feel.js';
@@ -88,9 +89,9 @@ export async function enter(from, { photo, place: origin }) {
   section.hidden = false;
   again.hidden = true;
   tube.hidden = false;
-  setTitle('Reading the receipt');
+  setTitle(t('Reading the receipt'));
   setAction(null);
-  say.textContent = 'Looking for the words';
+  say.textContent = t('Looking for the words');
   [holder, rod, tray].forEach(release);
   progress = 0;
   rodAt = 0;
@@ -113,7 +114,7 @@ export async function enter(from, { photo, place: origin }) {
 
   stopWatching = onLoading((share) => {
     if (mine !== turn || !looking) return;
-    say.textContent = share < 1 ? 'Getting the reader ready. This happens once.' : 'Looking for the words';
+    say.textContent = share < 1 ? t('Getting the reader ready. This happens once.') : t('Looking for the words');
     progressTo(share * 0.3);
   });
   if (!calm()) {
@@ -129,7 +130,7 @@ export async function enter(from, { photo, place: origin }) {
         if (mine !== turn) return;
         looking = false;
         rodAt = 0;
-        say.textContent = `Reading ${count} lines`;
+        say.textContent = t('Reading {n} lines', { n: count });
         progressTo(0.3);
       },
       onLines: (done, share) => {
@@ -141,7 +142,7 @@ export async function enter(from, { photo, place: origin }) {
   } catch (error) {
     if (mine !== turn || error.name === 'AbortError') return;
     console.warn(error);
-    fail(photo, navigator.onLine === false ? 'The reader needs a connection the first time. Go online and try again, or type the bill in.' : 'The reader could not start on this phone. Try again, or type the bill in.');
+    fail(photo, navigator.onLine === false ? t('The reader needs a connection the first time. Go online and try again, or type the bill in.') : t('The reader could not start on this phone. Try again, or type the bill in.'));
     return;
   }
   if (mine !== turn) return;
@@ -151,7 +152,7 @@ export async function enter(from, { photo, place: origin }) {
   while (!calm() && rodAt < 1.05 && mine === turn) await wait(40);
   if (mine !== turn) return;
   if (!receipt.items.length) {
-    fail(photo, lines.length < 4 ? 'No words could be read. Try a sharper photo in better light.' : 'No dishes with prices were found. Try again with the whole receipt in view.');
+    fail(photo, lines.length < 4 ? t('No words could be read. Try a sharper photo in better light.') : t('No dishes with prices were found. Try again with the whole receipt in view.'));
     return;
   }
   app.bill = billFromReceipt(receipt);
@@ -162,7 +163,7 @@ export async function enter(from, { photo, place: origin }) {
   app.chosen = null;
   savePhoto(app.bill.id, photo).catch(() => {});
   highlight(receipt);
-  say.textContent = `Found ${receipt.items.length} ${receipt.items.length === 1 ? 'dish' : 'dishes'}`;
+  say.textContent = receipt.items.length === 1 ? t('Found 1 dish') : t('Found {n} dishes', { n: receipt.items.length });
   feel.chime();
   await wait(calm() ? 200 : 620);
   if (mine === turn) app.go('check', { replace: true });
@@ -183,7 +184,7 @@ function fail(photo, text) {
   looking = false;
   app.world.onFrame.delete(step);
   slideOut(rod, `${rod.style.transform} scale(0.9)`, { duration: 200 });
-  setTitle('That did not work');
+  setTitle(t('That did not work'));
   say.textContent = text;
   tube.hidden = true;
   again.hidden = false;

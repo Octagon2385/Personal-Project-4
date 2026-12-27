@@ -14,7 +14,7 @@ const FILES = [
   'css/base.css', 'css/screens.css', 'css/sheets.css',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon.svg',
   'img/sample-receipt.jpg',
-  'js/app.js', 'js/bill.js', 'js/context.js', 'js/feel.js', 'js/light.js', 'js/money.js', 'js/qr.js', 'js/share.js', 'js/store.js',
+  'js/app.js', 'js/bill.js', 'js/context.js', 'js/feel.js', 'js/i18n.js', 'js/light.js', 'js/money.js', 'js/ms.js', 'js/qr.js', 'js/share.js', 'js/store.js',
   'js/glass/cloth.js', 'js/glass/gl.js', 'js/glass/ink.js', 'js/glass/shaders.js', 'js/glass/spring.js', 'js/glass/stage.js', 'js/glass/tumbler.js', 'js/glass/world.js',
   'js/scan/dishes.js', 'js/scan/edges.js', 'js/scan/facts.js', 'js/scan/numbers.js', 'js/scan/ocr.js', 'js/scan/reader.js',
   'js/scan/receipt.js', 'js/scan/rows.js', 'js/scan/sums.js', 'js/scan/words.js', 'js/scan/worker.js',

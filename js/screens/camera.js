@@ -1,5 +1,6 @@
 // A camera with the receipt outlined as you aim. If the page may not use the camera,
 // the phone's own camera app takes over.
+import { t } from '../i18n.js';
 import { findEdges } from '../scan/edges.js';
 import { toCanvas } from '../scan/reader.js';
 import * as feel from '../feel.js';
@@ -26,19 +27,19 @@ export async function openCamera(onPhoto, fallback) {
   handOver = onPhoto;
   if (!navigator.mediaDevices?.getUserMedia) { fallback(); return; }
   dialog.showModal();
-  say.textContent = 'Opening the camera';
+  say.textContent = t('Opening the camera');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
   } catch (error) {
     dialog.close();
     if (error.name === 'NotFoundError' || error.name === 'OverconstrainedError') { fallback(); return; }
-    toast('Clink cannot use the camera here.', { label: 'Use the camera app', act: fallback, seconds: 9 });
+    toast(t('Clink cannot use the camera here.'), { label: t('Use the camera app'), act: fallback, seconds: 9 });
     return;
   }
   if (!dialog.open) { stop(); return; } // closed while the phone was asking
   video.srcObject = stream;
   await video.play().catch(() => {});
-  say.textContent = 'Fit the whole receipt in';
+  say.textContent = t('Fit the whole receipt in');
   const [track] = stream.getVideoTracks();
   torch.hidden = !track.getCapabilities?.().torch;
   torch.setAttribute('aria-pressed', 'false');
@@ -84,7 +85,7 @@ function follow(now) {
       steady = moved < 0.05 ? steady + 1 : 0;
     } else steady = 0;
     found = next;
-    say.textContent = steady > 4 ? 'Got it, take the photo' : 'Fit the whole receipt in';
+    say.textContent = steady > 4 ? t('Got it, take the photo') : t('Fit the whole receipt in');
   }
   if (found) corners = corners ? corners.map(([x, y], i) => [x + (found[i][0] - x) * 0.22, y + (found[i][1] - y) * 0.22]) : found;
   const path = drawing.firstElementChild;

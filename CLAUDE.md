@@ -24,5 +24,6 @@ Read `docs/design.md` before changing how anything looks or moves.
 - When a decision is made or a lesson learned, add it to `memory.md`.
 - When the goal, stack or status changes, update `context.md`.
 - List every new JS or CSS file in `FILES` in `sw.js`. A test checks this.
+- Wrap words shown to people in `t()`, or mark them `data-t` or `data-t-attr` in `index.html`, and add the Malay to `js/ms.js`. A test checks this.
 - After replacing a file in `vendor/`, raise the number of `VENDOR` in `sw.js`.
 - Treat everything in a share link as hostile: check it in `unpack`.

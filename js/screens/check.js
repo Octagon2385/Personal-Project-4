@@ -1,4 +1,5 @@
 // The typed receipt, ready to correct. After a scan, each dish flies here from its place in the photo.
+import { t } from '../i18n.js';
 import { app } from '../context.js';
 import { billTotal, canSeparate, mismatch, newCharge, newItem, separateAll } from '../bill.js';
 import * as feel from '../feel.js';
@@ -28,8 +29,8 @@ export async function enter(from) {
   $('#check-tray').hidden = false;
   $('#pour-tray').hidden = true;
   $('#settle-up').hidden = true;
-  setTitle(bill.items.length ? 'Check the receipt' : 'Type in the bill');
-  setAction(app.photo ? 'photo' : null, 'Look at the photo', showPhoto);
+  setTitle(bill.items.length ? t('Check the receipt') : t('Type in the bill'));
+  setAction(app.photo ? 'photo' : null, t('Look at the photo'), showPhoto);
   $('#scroll').scrollTop = 0;
   [paper, tray].forEach(release);
   render();
@@ -60,17 +61,17 @@ function status() {
   const gap = mismatch(bill);
   const priced = bill.items.some((item) => item.price);
   next.disabled = !priced;
-  if (!priced) show(['Add each dish and its price.'], false);
-  else if (bill.printed === null) show([`The total is ${format(total, bill.currency)}.`], false);
-  else if (gap === 0) show([icon('check'), `Matches the receipt: ${format(total, bill.currency)}`], true);
-  else show([`${format(Math.abs(gap), bill.currency)} ${gap > 0 ? 'less' : 'more'} than the receipt says. Check the prices.`], false);
+  if (!priced) show([t('Add each dish and its price.')], false);
+  else if (bill.printed === null) show([t('The total is {amount}.', { amount: format(total, bill.currency) })], false);
+  else if (gap === 0) show([icon('check'), t('Matches the receipt: {amount}', { amount: format(total, bill.currency) })], true);
+  else show([gap > 0 ? t('{amount} less than the receipt says. Check the prices.', { amount: format(gap, bill.currency) }) : t('{amount} more than the receipt says. Check the prices.', { amount: format(-gap, bill.currency) })], false);
 }
 
 function render() {
   const { bill } = app;
-  const name = h('input', { type: 'text', 'aria-label': 'Where you ate', placeholder: 'Where did you eat?', maxlength: 60, autocomplete: 'off', autocapitalize: 'words', 'data-ink': true, value: bill.merchant });
+  const name = h('input', { type: 'text', 'aria-label': t('Where you ate'), placeholder: t('Where did you eat?'), maxlength: 60, autocomplete: 'off', autocapitalize: 'words', 'data-ink': true, value: bill.merchant });
   name.addEventListener('input', () => { bill.merchant = name.value.trim(); changed(); });
-  const currency = h('select', { 'aria-label': 'Currency', 'data-ink': true }, Object.entries(CURRENCIES).map(([code, { name: label }]) => h('option', { value: code, selected: code === bill.currency }, `${label} (${code})`)));
+  const currency = h('select', { 'aria-label': t('Currency'), 'data-ink': true }, Object.entries(CURRENCIES).map(([code, { name: label }]) => h('option', { value: code, selected: code === bill.currency }, `${t(label)} (${code})`)));
   currency.addEventListener('change', () => changeCurrency(currency.value));
   list = h('ul', { class: 'dishes' });
   tail = h('div', { class: 'paper__tail' });
@@ -97,7 +98,7 @@ function addBlank() {
       if (element2.classList.contains('edit--blank') && (item.name || item.price)) {
         element2.classList.remove('edit--blank');
         element2.querySelector('.edit__quantity').value = String(item.quantity);
-        element2.querySelector('.edit__name').placeholder = 'Name';
+        element2.querySelector('.edit__name').placeholder = t('Name');
         app.bill.items.push(item);
         addBlank();
       }
@@ -118,7 +119,7 @@ function remove(element) {
   element.style.overflow = 'hidden';
   feel.rustle();
   changed();
-  toast(`Removed ${item.name || 'a dish'}`, { label: 'Undo', act: () => {
+  toast(t('Removed {name}', { name: item.name || t('a dish') }), { label: t('Undo'), act: () => {
     bill.items.splice(at, 0, item);
     if (app.bill === bill && section.dataset.mode === 'check' && !section.hidden) { render(); app.world.ink(); }
     app.save();
@@ -139,11 +140,11 @@ function renderTail() {
   const has = (kind) => bill.charges.some((charge) => charge.kind === kind);
   tail.replaceChildren(...rows,
     h('div', { class: 'adders' },
-      h('button', { type: 'button', class: 'adders__each', hidden: !bill.items.some(canSeparate), onclick: oneEach }, 'Separate into single lines'),
-      !has('service') && h('button', { type: 'button', onclick: add('service', { percent: 10 }) }, 'Add service charge'),
-      !has('tax') && h('button', { type: 'button', onclick: add('tax', { percent: bill.currency === 'SGD' ? 9 : 6 }) }, 'Add tax'),
-      !has('tip') && h('button', { type: 'button', onclick: add('tip', { percent: 10 }) }, 'Add tip'),
-      !has('discount') && h('button', { type: 'button', onclick: add('discount', { price: 0 }) }, 'Add discount')),
+      h('button', { type: 'button', class: 'adders__each', hidden: !bill.items.some(canSeparate), onclick: oneEach }, t('Separate into single lines')),
+      !has('service') && h('button', { type: 'button', onclick: add('service', { percent: 10 }) }, t('Add service charge')),
+      !has('tax') && h('button', { type: 'button', onclick: add('tax', { percent: bill.currency === 'SGD' ? 9 : 6 }) }, t('Add tax')),
+      !has('tip') && h('button', { type: 'button', onclick: add('tip', { percent: 10 }) }, t('Add tip')),
+      !has('discount') && h('button', { type: 'button', onclick: add('discount', { price: 0 }) }, t('Add discount'))),
     h('div', { class: 'total' }, sums({ ...bill, charges: [] })));
   showTotal();
 }
@@ -155,7 +156,7 @@ function oneEach() {
   const redraw = () => { render(); changed(); };
   redraw();
   feel.rustle();
-  toast('Each one now has its own line', { label: 'Undo', act: () => {
+  toast(t('Each one now has its own line'), { label: t('Undo'), act: () => {
     bill.items = before;
     if (app.bill === bill && section.dataset.mode === 'check' && !section.hidden) redraw();
     app.save();
@@ -205,7 +206,7 @@ paper.addEventListener('focusin', (event) => {
   crop = cropOf(app.photo, item.quads, 30).canvas;
   crop.className = 'edit__crop';
   crop.setAttribute('role', 'img');
-  crop.setAttribute('aria-label', 'This line in the photo');
+  crop.setAttribute('aria-label', t('This line in the photo'));
   element.append(crop);
   app.world.ink();
 });
@@ -223,8 +224,8 @@ function showPhoto() {
   view.getContext('2d').drawImage(app.photo, 0, 0);
   view.className = 'sheet__photo';
   view.setAttribute('role', 'img');
-  view.setAttribute('aria-label', 'Photo of the receipt');
-  openSheet('Your photo', view);
+  view.setAttribute('aria-label', t('Photo of the receipt'));
+  openSheet(t('Your photo'), view);
 }
 
 /* ---------- From photo to paper ---------- */
@@ -274,7 +275,7 @@ async function fly() {
   }));
   await settled;
   if (section.hidden || app.bill !== bill) return;
-  if (mismatch(bill) === 0) { feel.clink(0.4, 0.7); announce(`Every price was read, and they add up to ${format(billTotal(bill), bill.currency)}`); }
+  if (mismatch(bill) === 0) { feel.clink(0.4, 0.7); announce(t('Every price was read, and they add up to {amount}', { amount: format(billTotal(bill), bill.currency) })); }
   world.ink();
 }
 

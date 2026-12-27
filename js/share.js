@@ -1,5 +1,6 @@
 // Packs a bill into a link, and opens one again. The link holds everything, so no server ever sees the bill:
 // browsers do not send the part after the # anywhere.
+import { t } from './i18n.js';
 import { CHARGE_KINDS, DRINKS, newCharge, newItem, split } from './bill.js';
 import { CURRENCIES, format } from './money.js';
 
@@ -42,7 +43,7 @@ export async function unpack(code) {
   if (!Array.isArray(plain) || plain[0] !== VERSION) throw new Error('This link was made by a different version of Clink');
   const [, at, merchant, currency, items, charges, people, payer, note] = plain;
   if (!Object.hasOwn(CURRENCIES, currency)) throw new Error('This link uses an unknown currency');
-  const guests = list(people, 60).map((entry, i) => ({ id: `p${i}`, name: text(entry?.[0], 60) || `Guest ${i + 1}`, drink: whole(entry?.[1], 0, DRINKS.length - 1), paid: entry?.[2] === 1 }));
+  const guests = list(people, 60).map((entry, i) => ({ id: `p${i}`, name: text(entry?.[0], 60) || t('Guest {n}', { n: i + 1 }), drink: whole(entry?.[1], 0, DRINKS.length - 1), paid: entry?.[2] === 1 }));
   return {
     id: 'link', at: whole(at, 0, 1e11) * 1000, merchant: text(merchant, 80), currency,
     items: list(items, 300).map((entry) => newItem({
@@ -65,8 +66,8 @@ export async function linkTo(bill) {
 export function message(bill) {
   const { people, total } = split(bill);
   const payer = bill.people.find((person) => person.id === bill.payer);
-  const lines = [`${bill.merchant || 'Our meal'}: ${format(total, bill.currency)}`, ''];
-  people.forEach(({ person, total: owed }) => lines.push(`${person.name}: ${format(owed, bill.currency)}${person === payer ? ' (paid the bill)' : person.paid ? ' (paid)' : ''}`));
-  if (payer) lines.push('', `Please pay ${payer.name}.${bill.note ? ` ${bill.note}` : ''}`);
+  const lines = [`${bill.merchant || t('Our meal')}: ${format(total, bill.currency)}`, ''];
+  people.forEach(({ person, total: owed }) => lines.push(`${person.name}: ${format(owed, bill.currency)}${person === payer ? t(' (paid the bill)') : person.paid ? t(' (paid)') : ''}`));
+  if (payer) lines.push('', `${t('Please pay {name}.', { name: payer.name })}${bill.note ? ` ${bill.note}` : ''}`);
   return lines.join('\n');
 }

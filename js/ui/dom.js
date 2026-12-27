@@ -1,4 +1,5 @@
 // Small helpers for building the page. Text always goes in as text, never as HTML.
+import { t } from '../i18n.js';
 import { DRINKS } from '../bill.js';
 
 export const $ = (selector, root = document) => root.querySelector(selector);
@@ -65,5 +66,5 @@ export function announce(text) {
 export function names(people) {
   const list = people.map(({ name }) => name);
   if (list.length < 2) return list[0] || '';
-  return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+  return t('{names} and {last}', { names: list.slice(0, -1).join(', '), last: list[list.length - 1] });
 }

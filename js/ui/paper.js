@@ -1,19 +1,19 @@
 // The typed receipt, in two forms: one to correct, one to tap.
+import { language, t } from '../i18n.js';
 import { CHARGE_KINDS, billTotal, chargePrices } from '../bill.js';
 import { CURRENCIES, format, parseAmount, plain } from '../money.js';
 import { h, icon } from './dom.js';
 
-const day = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-export const dateOf = (bill) => day.format(new Date(bill.at));
+export const dateOf = (bill) => new Intl.DateTimeFormat(language === 'ms' ? 'ms-MY' : undefined, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(bill.at));
 
-export const dishName = (bill, item) => `${item.quantity > 1 ? `${item.quantity} × ` : ''}${item.name || `Dish ${bill.items.indexOf(item) + 1}`}`;
+export const dishName = (bill, item) => `${item.quantity > 1 ? `${item.quantity} × ` : ''}${item.name || t('Dish {n}', { n: bill.items.indexOf(item) + 1 })}`;
 
 export function sums(bill) {
   const prices = chargePrices(bill);
   const line = (label, amount, extra = '') => h('div', { class: `sum ${extra}` }, h('span', { 'data-ink': true }, label), h('span', { 'data-ink': true }, amount));
   return [
-    ...bill.charges.map((charge, i) => line(charge.label, plain(prices[i], bill.currency))),
-    line('Total', format(billTotal(bill), bill.currency), 'sum--total'),
+    ...bill.charges.map((charge, i) => line(t(charge.label), plain(prices[i], bill.currency))),
+    line(t('Total'), format(billTotal(bill), bill.currency), 'sum--total'),
   ];
 }
 
@@ -30,7 +30,7 @@ export function dishRow(bill, item) {
 
 export function billHead(bill) {
   return h('header', { class: 'paper__head' },
-    h('p', { class: 'paper__name', 'data-ink': true }, bill.merchant || 'Our meal'),
+    h('p', { class: 'paper__name', 'data-ink': true }, bill.merchant || t('Our meal')),
     h('p', { class: 'paper__date', 'data-ink': true }, dateOf(bill)));
 }
 
@@ -40,10 +40,10 @@ const amountText = (amount, currency) => plain(amount, currency).replace(/\s/g, 
 
 // One dish as three boxes to type in. `changed` runs after every change, `removed` when it is thrown away.
 export function editRow(bill, item, { changed, removed, blank = false, unsure = false }) {
-  const quantity = h('input', { class: 'edit__quantity', type: 'text', inputmode: 'numeric', 'aria-label': 'How many', maxlength: 3, autocomplete: 'off', 'data-ink': true, value: blank ? '' : String(item.quantity), placeholder: '1' });
-  const name = h('input', { class: 'edit__name', type: 'text', 'aria-label': 'Dish', maxlength: 80, autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'next', 'data-ink': true, value: item.name, placeholder: blank ? 'Add a dish' : 'Name' });
-  const price = h('input', { class: 'edit__price', type: 'text', inputmode: 'decimal', 'aria-label': 'Price', maxlength: 14, autocomplete: 'off', enterkeyhint: 'done', 'data-ink': true, value: blank ? '' : amountText(item.price, bill.currency), placeholder: amountText(0, bill.currency) });
-  const remove = h('button', { class: 'edit__remove', type: 'button', 'aria-label': `Remove ${item.name || 'this dish'}` }, icon('close'));
+  const quantity = h('input', { class: 'edit__quantity', type: 'text', inputmode: 'numeric', 'aria-label': t('How many'), maxlength: 3, autocomplete: 'off', 'data-ink': true, value: blank ? '' : String(item.quantity), placeholder: '1' });
+  const name = h('input', { class: 'edit__name', type: 'text', 'aria-label': t('Dish'), maxlength: 80, autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'next', 'data-ink': true, value: item.name, placeholder: blank ? t('Add a dish') : t('Name') });
+  const price = h('input', { class: 'edit__price', type: 'text', inputmode: 'decimal', 'aria-label': t('Price'), maxlength: 14, autocomplete: 'off', enterkeyhint: 'done', 'data-ink': true, value: blank ? '' : amountText(item.price, bill.currency), placeholder: amountText(0, bill.currency) });
+  const remove = h('button', { class: 'edit__remove', type: 'button', 'aria-label': t('Remove {name}', { name: item.name || t('this dish') }) }, icon('close'));
   const row = h('li', { class: `edit${blank ? ' edit--blank' : ''}${unsure ? ' edit--unsure' : ''}`, 'data-id': item.id }, h('div', { class: 'edit__row' }, quantity, name, price, remove));
   quantity.addEventListener('input', () => { item.quantity = Math.min(999, Math.max(1, parseInt(quantity.value.replace(/\D/g, ''), 10) || 1)); changed(row); });
   name.addEventListener('input', () => { item.name = name.value.trim(); changed(row); });
@@ -60,14 +60,14 @@ export function editRow(bill, item, { changed, removed, blank = false, unsure = 
 export function chargeRow(bill, charge, { changed, removed }) {
   const off = charge.kind === 'discount';
   const shown = () => (charge.percent !== null ? String(charge.percent) : amountText(off ? Math.abs(charge.price) : charge.price, bill.currency));
-  const label = h('input', { type: 'text', 'aria-label': 'What this is for', maxlength: 60, autocomplete: 'off', 'data-ink': true, value: charge.label });
-  const value = h('input', { class: 'charge__value', type: 'text', inputmode: 'decimal', 'aria-label': `${CHARGE_KINDS[charge.kind]} amount`, maxlength: 14, autocomplete: 'off', 'data-ink': true, value: shown() });
+  const label = h('input', { type: 'text', 'aria-label': t('What this is for'), maxlength: 60, autocomplete: 'off', 'data-ink': true, value: t(charge.label) });
+  const value = h('input', { class: 'charge__value', type: 'text', inputmode: 'decimal', 'aria-label': t('{kind} amount', { kind: t(CHARGE_KINDS[charge.kind]) }), maxlength: 14, autocomplete: 'off', 'data-ink': true, value: shown() });
   const unit = h('button', { class: 'charge__unit', type: 'button' });
-  const remove = h('button', { class: 'edit__remove', type: 'button', 'aria-label': `Remove ${charge.label}` }, icon('close'));
+  const remove = h('button', { class: 'edit__remove', type: 'button', 'aria-label': t('Remove {name}', { name: t(charge.label) }) }, icon('close'));
   const setUnit = () => {
     const percent = charge.percent !== null;
     unit.textContent = percent ? '%' : CURRENCIES[bill.currency].sign;
-    unit.setAttribute('aria-label', percent ? 'Percent. Switch to an amount' : 'Amount. Switch to a percentage');
+    unit.setAttribute('aria-label', percent ? t('Percent. Switch to an amount') : t('Amount. Switch to a percentage'));
   };
   const take = () => {
     if (charge.percent !== null) charge.percent = Math.min(100, Math.max(0, parseFloat(value.value.replace(',', '.')) || 0));

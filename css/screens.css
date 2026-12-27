@@ -54,6 +54,34 @@
   @keyframes shimmer { to { transform: translateX(100%); } }
 }
 .corner { display: flex; justify-content: flex-end; gap: 8px; }
+/* The language switch: a light slides under the language in use. */
+.speak {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 84px;
+  height: 46px;
+  padding: 0 4px;
+  border-radius: 23px;
+  font-size: 14px;
+  font-weight: 720;
+}
+.speak::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 4px;
+  width: 38px;
+  border-radius: 18px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1.5px var(--field-line);
+  transition: translate 0.45s var(--spring);
+}
+.speak[aria-checked='true']::before { translate: 38px 0; }
+.speak span { position: relative; }
+.speak:focus-visible { border-radius: 999px; }
 .logo { margin: clamp(2px, (100svh - 660px) * 0.24, 54px) 2px 0; }
 .logo svg { display: block; width: 100%; overflow: visible; opacity: 0; }
 .flat .logo svg { opacity: 1; fill: none; stroke: #ee3f70; stroke-width: 42; stroke-linecap: round; stroke-linejoin: round; }

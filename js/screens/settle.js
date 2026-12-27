@@ -1,4 +1,5 @@
 // Everyone's share. The glasses clink, then each stands on a slip that says what its owner had.
+import { t } from '../i18n.js';
 import { app } from '../context.js';
 import { split } from '../bill.js';
 import * as feel from '../feel.js';
@@ -37,11 +38,11 @@ export async function enter(from) {
   setAction(null);
   $('#settle-scroll').scrollTop = 0;
   if (from === 'pour' && bill.people.length > 1 && !calm() && !world.flat) {
-    setTitle('Cheers');
+    setTitle(t('Cheers'));
     await cheers();
     if (now !== turn) return;
   }
-  setTitle(guest ? bill.merchant || 'Our meal' : "Everyone's share");
+  setTitle(guest ? bill.merchant || t('Our meal') : t("Everyone's share"));
   tray.style.visibility = '';
   render();
   renderTray();
@@ -119,11 +120,11 @@ async function cheers() {
 
 function had(entry) {
   const { bill } = app;
-  if (!entry.lines.length) return 'Nothing yet';
+  if (!entry.lines.length) return t('Nothing yet');
   const own = entry.lines.filter(({ sharers }) => sharers < 2).map(({ item }) => dishName(bill, item));
   const shared = entry.lines.filter(({ sharers }) => sharers > 1).map(({ item }) => dishName(bill, item));
-  if (shared.length === 1) own.push(`a share of ${shared[0]}`);
-  if (shared.length > 1) own.push(`a share of ${shared.length} dishes`);
+  if (shared.length === 1) own.push(t('a share of {dish}', { dish: shared[0] }));
+  if (shared.length > 1) own.push(t('a share of {n} dishes', { n: shared.length }));
   const text = own.join(', ');
   return text[0].toUpperCase() + text.slice(1);
 }
@@ -133,15 +134,17 @@ function stateOf(person) {
   const boss = payer();
   if (person === boss) {
     const owed = result.people.filter(({ person: other }) => other !== boss && !other.paid).reduce((sum, { total }) => sum + total, 0);
-    return owed > 0 ? `Gets back ${plain(owed, bill.currency)}` : 'All paid back';
+    return owed > 0 ? t('Gets back {amount}', { amount: plain(owed, bill.currency) }) : t('All paid back');
   }
-  return person.paid ? 'Paid' : '';
+  return person.paid ? t('Paid') : '';
 }
 
 function render() {
   const { bill, world, guest } = app;
   const boss = payer();
-  say.textContent = guest ? `${dateOf(bill)}. ${boss ? `${boss.name} paid ${format(result.total, bill.currency)}.` : `The bill came to ${format(result.total, bill.currency)}.`}` : '';
+  say.textContent = guest ? boss
+    ? t('{date}. {name} paid {amount}.', { date: dateOf(bill), name: boss.name, amount: format(result.total, bill.currency) })
+    : t('{date}. The bill came to {amount}.', { date: dateOf(bill), amount: format(result.total, bill.currency) }) : '';
   const most = Math.max(...result.people.map(({ total }) => total), 1);
   slips.replaceChildren(...result.people.map((entry) => slip(entry)));
   result.people.forEach(({ person, total }, i) => {
@@ -171,11 +174,11 @@ function slip(entry) {
     h('span', { class: 'seat' }, world.flat && miniGlass()),
     h('span', {}, h('span', { class: 'slip__name', 'data-ink': true }, person.name), h('span', { class: 'slip__had', 'data-ink': true }, had(entry))),
     h('span', { class: 'slip__part' }, h('span', { 'data-ink': true }, format(total, bill.currency)), state));
-  const pay = h('button', { type: 'button', onclick: () => markPaid(person, element) }, person.paid ? 'Not paid yet' : 'Mark as paid');
+  const pay = h('button', { type: 'button', onclick: () => markPaid(person, element) }, person.paid ? t('Not paid yet') : t('Mark as paid'));
   const more = h('div', { class: 'slip__more', hidden: true },
     h('ul', { class: 'slip__lines' },
-      lines.map(({ item, part, sharers, weight, outOf }) => line(sharers > 1 ? `${dishName(bill, item)}, ${weight} of ${outOf}` : dishName(bill, item), part)),
-      extras.map(({ charge, part }) => line(charge.label, part, 'extra'))),
+      lines.map(({ item, part, sharers, weight, outOf }) => line(sharers > 1 ? t('{dish}, {weight} of {total}', { dish: dishName(bill, item), weight, total: outOf }) : dishName(bill, item), part)),
+      extras.map(({ charge, part }) => line(t(charge.label), part, 'extra'))),
     !app.guest && h('div', { class: 'slip__do' }, person.id !== bill.payer && pay));
   const element = h('li', { class: 'slip', 'data-paper': 'card', 'data-id': person.id }, open, more);
   open.addEventListener('click', () => { unfold(element, more, open); if (app.guest) pick(person); });
@@ -225,7 +228,7 @@ function markPaid(person, element) {
       feel.chime();
       feel.buzz(true);
       bill.people.forEach((one) => { const cup = world.tumblers.get(one.id); if (cup) { const [x, y, , height] = cup.place(); world.splash(x, y - height, cup.colour, { count: 9, speed: 420 }); cup.knock(2); } });
-      toast('Everyone has paid');
+      toast(t('Everyone has paid'));
     }, 700);
   }
   app.save();
@@ -237,7 +240,7 @@ function refresh() {
     element.querySelector('.slip__state').textContent = stateOf(person);
     element.querySelector('.slip__open').setAttribute('aria-label', `${person.name}, ${format(total, app.bill.currency)}. ${stateOf(person)}`);
     const pay = element.querySelector('.slip__do button');
-    if (pay) pay.textContent = person.paid ? 'Not paid yet' : 'Mark as paid';
+    if (pay) pay.textContent = person.paid ? t('Not paid yet') : t('Mark as paid');
   });
   app.world.ink();
 }
@@ -247,9 +250,9 @@ function refresh() {
 function renderTray() {
   const { bill, guest } = app;
   if (guest) { renderGuestTray(); return; }
-  const who = h('select', { class: 'field', id: 'who-paid' }, h('option', { value: '' }, 'Choose a person'), bill.people.map((person) => h('option', { value: person.id, selected: person.id === bill.payer }, person.name)));
-  const note = h('input', { class: 'field', id: 'pay-note', type: 'text', maxlength: 120, autocomplete: 'off', placeholder: 'Bank or phone number', value: bill.note || settings.note });
-  const label = h('label', { for: 'pay-note' }, 'Pay by');
+  const who = h('select', { class: 'field', id: 'who-paid' }, h('option', { value: '' }, t('Choose a person')), bill.people.map((person) => h('option', { value: person.id, selected: person.id === bill.payer }, person.name)));
+  const note = h('input', { class: 'field', id: 'pay-note', type: 'text', maxlength: 120, autocomplete: 'off', placeholder: t('Bank or phone number'), value: bill.note || settings.note });
+  const label = h('label', { for: 'pay-note' }, t('Pay by'));
   const noteRow = [label, note];
   const showNote = () => noteRow.forEach((part) => { part.hidden = !bill.payer; });
   if (!bill.note && settings.note) bill.note = settings.note;
@@ -269,8 +272,8 @@ function renderTray() {
   note.addEventListener('change', () => saveSettings({ note: bill.note }));
   showNote();
   tray.replaceChildren(
-    h('div', { class: 'payer' }, h('label', { for: 'who-paid' }, 'Who paid?'), who, ...noteRow),
-    h('button', { class: 'cta', 'data-glass': 'button', type: 'button', onclick: share }, icon('share'), h('span', {}, 'Share with everyone')));
+    h('div', { class: 'payer' }, h('label', { for: 'who-paid' }, t('Who paid?')), who, ...noteRow),
+    h('button', { class: 'cta', 'data-glass': 'button', type: 'button', onclick: share }, icon('share'), h('span', {}, t('Share with everyone'))));
 }
 
 async function share() {
@@ -291,20 +294,20 @@ async function share() {
       }
       return runs;
     });
-    code = h('div', { class: 'code' }, s('svg', { viewBox: `0 0 ${grid.length} ${grid.length}`, 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': 'QR code with the link to this bill' }, s('path', { d: cells.join(''), fill: '#10183a' })));
+    code = h('div', { class: 'code' }, s('svg', { viewBox: `0 0 ${grid.length} ${grid.length}`, 'shape-rendering': 'crispEdges', role: 'img', 'aria-label': t('QR code with the link to this bill') }, s('path', { d: cells.join(''), fill: '#10183a' })));
   }
   const copy = h('button', { class: 'pill', type: 'button', onclick: async () => {
     try {
       await navigator.clipboard.writeText(`${text}\n\n${link}`);
-      copy.replaceChildren(icon('check'), h('span', {}, 'Copied'));
+      copy.replaceChildren(icon('check'), h('span', {}, t('Copied')));
       feel.buzz();
-      window.setTimeout(() => copy.replaceChildren(icon('copy'), h('span', {}, 'Copy the message')), 1800);
-    } catch { toast('The phone did not allow copying. Hold the link in the address bar instead.'); }
-  } }, icon('copy'), h('span', {}, 'Copy the message'));
-  openSheet('Share with everyone', [
+      window.setTimeout(() => copy.replaceChildren(icon('copy'), h('span', {}, t('Copy the message'))), 1800);
+    } catch { toast(t('The phone did not allow copying. Hold the link in the address bar instead.')); }
+  } }, icon('copy'), h('span', {}, t('Copy the message')));
+  openSheet(t('Share with everyone'), [
     code,
-    h('p', { class: 'sheet__quiet' }, code ? 'Anyone who scans this sees their own share. The bill travels inside the link, so nothing is uploaded.' : 'The bill travels inside the link, so nothing is uploaded.'),
-    navigator.share && h('button', { class: 'cta', type: 'button', onclick: () => navigator.share({ title: bill.merchant || 'Our meal', text, url: link }).catch(() => {}) }, icon('share'), h('span', {}, 'Send a message')),
+    h('p', { class: 'sheet__quiet' }, code ? t('Anyone who scans this sees their own share. The bill travels inside the link, so nothing is uploaded.') : t('The bill travels inside the link, so nothing is uploaded.')),
+    navigator.share && h('button', { class: 'cta', type: 'button', onclick: () => navigator.share({ title: bill.merchant || t('Our meal'), text, url: link }).catch(() => {}) }, icon('share'), h('span', {}, t('Send a message'))),
     copy,
   ].filter(Boolean));
 }
@@ -325,15 +328,15 @@ function renderGuestTray() {
   const { bill } = app;
   const boss = payer();
   const entry = mine && result.people.find(({ person }) => person === mine);
-  if (!entry) { tray.replaceChildren(h('p', { class: 'say' }, 'Tap your glass to see what you had.')); return; }
+  if (!entry) { tray.replaceChildren(h('p', { class: 'say' }, t('Tap your glass to see what you had.'))); return; }
   const amount = format(entry.total, bill.currency);
   const settled = mine === boss || mine.paid;
   const copy = bill.note && !settled && h('button', { class: 'pill', 'data-glass': 'button', type: 'button', onclick: async () => {
-    try { await navigator.clipboard.writeText(bill.note); toast('Copied'); feel.buzz(); } catch { /* the note can still be selected by hand */ }
-  } }, icon('copy'), h('span', {}, 'Copy payment details'));
+    try { await navigator.clipboard.writeText(bill.note); toast(t('Copied')); feel.buzz(); } catch { /* the note can still be selected by hand */ }
+  } }, icon('copy'), h('span', {}, t('Copy payment details')));
   tray.replaceChildren(...[
     h('div', { class: 'owe', role: 'status' },
-      h('b', {}, mine === boss ? 'You paid the bill' : mine.paid ? 'You have paid' : boss ? `Pay ${boss.name} ${amount}` : `Your share is ${amount}`),
+      h('b', {}, mine === boss ? t('You paid the bill') : mine.paid ? t('You have paid') : boss ? t('Pay {name} {amount}', { name: boss.name, amount }) : t('Your share is {amount}', { amount })),
       bill.note && !settled && h('p', {}, bill.note)),
     copy].filter(Boolean));
 }

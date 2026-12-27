@@ -13,7 +13,7 @@ Clink: a web app for splitting a meal bill, made for iPhone. Photograph or uploa
 
 ## Current status
 
-Everything is built: home, camera, reading, checking, people, pouring, settling, sharing, past bills, offline.
+Everything is built: home, camera, reading, checking, people, pouring, settling, sharing, past bills, offline, English and Malay.
 
 - Checked in Chrome and in Playwright's WebKit at iPhone sizes, day and night.
 - Not checked: a real iPhone (blur, haptics, tilt, camera, frame rate), Firefox, screen readers.

@@ -1,4 +1,5 @@
 // Starts everything, and moves between screens.
+import { language, setLanguage, t, translatePage } from './i18n.js';
 import { app } from './context.js';
 import * as feel from './feel.js';
 import { World } from './glass/world.js';
@@ -92,7 +93,7 @@ function setLight(night, instant) {
   if (instant) world.night.jump(night ? 1 : 0); else world.night.target = night ? 1 : 0;
   $('meta[name="theme-color"]').content = night ? '#10173a' : '#b7cffb';
   $('#light').replaceChildren(icon(night ? 'sun' : 'candle'));
-  $('#light').setAttribute('aria-label', night ? 'Switch to lunch light' : 'Switch to dinner light');
+  $('#light').setAttribute('aria-label', night ? t('Switch to lunch light') : t('Switch to dinner light'));
   world.ink();
 }
 const phoneDark = matchMedia('(prefers-color-scheme: dark)');
@@ -142,10 +143,28 @@ tilt.addEventListener('click', async () => {
   // iPhones ask the person first.
   const ask = DeviceOrientationEvent.requestPermission;
   const answer = ask ? await ask.call(DeviceOrientationEvent).catch(() => 'denied') : 'granted';
-  if (answer !== 'granted') { toast('Your phone did not allow that. You can change it in the settings for this site.'); return; }
+  if (answer !== 'granted') { toast(t('Your phone did not allow that. You can change it in the settings for this site.')); return; }
   window.addEventListener('deviceorientation', lean);
   tilt.setAttribute('aria-pressed', 'true');
-  toast('Tilt your phone and watch the drinks');
+  toast(t('Tilt your phone and watch the drinks'));
+});
+
+/* ---------- Language ---------- */
+
+function speak(code) {
+  setLanguage(code);
+  translatePage();
+  $('#language').setAttribute('aria-checked', String(language === 'ms'));
+  setLight(root.dataset.light === 'night', true); // its label changes too
+}
+speak(settings.language || (navigator.language?.toLowerCase().startsWith('ms') ? 'ms' : 'en'));
+$('#language').addEventListener('click', () => {
+  speak(language === 'ms' ? 'en' : 'ms');
+  saveSettings({ language });
+  clearToast();
+  world.ink();
+  feel.tick();
+  feel.buzz();
 });
 
 /* ---------- Touch ---------- */
@@ -209,7 +228,7 @@ async function begin() {
       return;
     } catch (error) {
       console.warn(error);
-      window.setTimeout(() => toast('This link is broken or incomplete. Ask for it again.', { seconds: 7 }), 900);
+      window.setTimeout(() => toast(t('This link is broken or incomplete. Ask for it again.'), { seconds: 7 }), 900);
     }
   }
   // Safari may drop the page while you are in another app. Carry on where you were.

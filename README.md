@@ -11,6 +11,7 @@ Split a restaurant bill by pouring it. Everyone at the table is a glass, the bil
 - **Splits dish by dish.** Give a dish to one person, share it, or share it unevenly. Service and tax follow what each person ate, and the shares always add up to the bill exactly.
 - **Shares the result.** Send a message, or show a QR code. The whole bill travels inside the link, so there is no server and no account.
 - **Works offline** after the first scan.
+- **English or Malay**, with a switch at the top right of the start screen.
 
 ## Setup
 

@@ -24,7 +24,7 @@ function set(key, value) {
 
 /* ---------- Settings ---------- */
 
-const DEFAULTS = { sound: true, light: 'auto', tilt: false, currency: null, note: '' };
+const DEFAULTS = { sound: true, light: 'auto', tilt: false, currency: null, note: '', language: null };
 
 export const settings = { ...DEFAULTS, ...get('settings', {}) };
 if (!CURRENCIES[settings.currency]) settings.currency = homeCurrency();
@@ -57,7 +57,7 @@ export const regulars = () => get('people', []);
 export function rememberPeople(people) {
   const known = regulars();
   people.forEach(({ name, drink }) => {
-    if (/^(guest|person) \d+$/i.test(name)) return;
+    if (/^(guest|person|tetamu) \d+$/i.test(name)) return;
     const found = known.find((person) => person.name.toLowerCase() === name.toLowerCase());
     if (found) Object.assign(found, { drink, times: found.times + 1, at: Date.now() });
     else known.push({ name, drink, times: 1, at: Date.now() });

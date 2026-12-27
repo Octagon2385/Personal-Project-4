@@ -1,4 +1,5 @@
 // The start: the name as a straw, three drinks to play with, and three ways to begin.
+import { t } from '../i18n.js';
 import { app } from '../context.js';
 import { billTotal, newBill } from '../bill.js';
 import * as feel from '../feel.js';
@@ -92,7 +93,7 @@ async function take(file) {
     await readPhoto(await openPhoto(file));
   } catch (error) {
     console.warn(error);
-    toast('That file could not be opened as a photo. Try a JPEG, PNG or HEIC picture.');
+    toast(t('That file could not be opened as a photo. Try a JPEG, PNG or HEIC picture.'));
   }
 }
 
@@ -117,7 +118,7 @@ $('#sample').addEventListener('click', async () => {
   try {
     await take(await (await fetch('img/sample-receipt.jpg')).blob());
   } catch {
-    toast('The sample could not be loaded. Check your connection and try again.');
+    toast(t('The sample could not be loaded. Check your connection and try again.'));
   }
 });
 
@@ -139,7 +140,7 @@ document.addEventListener('paste', (event) => {
 
 function row(bill) {
   const owed = bill.people.filter((person) => !person.paid && person.id !== bill.payer).length;
-  const state = bill.step !== 'settle' ? 'not finished' : owed ? `${owed} still to pay` : 'all paid';
+  const state = bill.step !== 'settle' ? t('not finished') : owed ? t('{n} still to pay', { n: owed }) : t('all paid');
   const element = h('div', { class: 'saved__row' },
     h('button', { class: 'saved__open', type: 'button', onclick: async () => {
       closeSheet();
@@ -150,10 +151,10 @@ function row(bill) {
       loadPhoto(bill.id).then(async (blob) => { if (blob && app.bill === bill) app.photo = await openPhoto(blob).catch(() => null); });
       app.go(bill.step === 'pour' && !bill.people.length ? 'people' : bill.step);
     } },
-    h('span', { class: 'saved__name' }, bill.merchant || 'Our meal'),
+    h('span', { class: 'saved__name' }, bill.merchant || t('Our meal')),
     h('span', { class: 'saved__when' }, `${dateOf(bill)}, ${state}`),
     h('span', { class: 'saved__total' }, format(billTotal(bill), bill.currency))),
-    h('button', { class: 'saved__remove', type: 'button', 'aria-label': `Delete the bill from ${bill.merchant || dateOf(bill)}`, onclick: () => {
+    h('button', { class: 'saved__remove', type: 'button', 'aria-label': t('Delete the bill from {name}', { name: bill.merchant || dateOf(bill) }), onclick: () => {
       removeBill(bill.id);
       element.remove();
       $('#past').hidden = !bills().length;
@@ -164,5 +165,5 @@ function row(bill) {
 
 $('#past').addEventListener('click', () => {
   const list = bills().filter((bill) => CURRENCIES[bill.currency]);
-  openSheet('Past bills', [h('div', { class: 'saved' }, list.map(row)), h('p', { class: 'sheet__quiet' }, 'Bills are kept on this phone only.')]);
+  openSheet(t('Past bills'), [h('div', { class: 'saved' }, list.map(row)), h('p', { class: 'sheet__quiet' }, t('Bills are kept on this phone only.'))]);
 });
