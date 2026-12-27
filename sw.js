@@ -56,7 +56,8 @@ async function fresh(event) {
   const { request } = event;
   const cache = await caches.open(APP);
   const saved = await cache.match(request, { ignoreSearch: true });
-  const update = fetch(request).then(async (answer) => {
+  // Asks the server every time. Otherwise the phone may reuse a recent copy, and GitHub Pages allows that for ten minutes.
+  const update = fetch(request, { cache: 'no-cache' }).then(async (answer) => {
     if (answer.status === 200) await cache.put(request, answer.clone()).catch(() => {});
     return answer;
   });
