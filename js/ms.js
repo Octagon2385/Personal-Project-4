@@ -18,6 +18,7 @@ export const MS = {
   'Type it in': 'Taip sendiri',
   'Try a sample receipt': 'Cuba resit contoh',
   'Past bills': 'Bil lepas',
+  'Back to main screen': 'Kembali ke skrin utama',
   'Clear all past bills': 'Padam semua bil lepas',
   'Tap again to delete every bill': 'Ketik sekali lagi untuk padam semua bil',
   'Reading the receipt': 'Sedang membaca resit',

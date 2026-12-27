@@ -500,7 +500,7 @@
 /* ---------- While typing ---------- */
 
 /* With the keyboard up there is little room, so trays keep only what helps with typing. */
-.typing .tray .cta, .typing .cta--settle { display: none; }
+.typing .tray .cta, .typing .tray--settle .link, .typing .cta--settle { display: none; }
 .typing .tray { padding: 12px 14px; border-radius: 30px; }
 .typing .regulars { margin: 0 -14px; padding: 2px 14px; }
 .typing .check-tray { gap: 0; }

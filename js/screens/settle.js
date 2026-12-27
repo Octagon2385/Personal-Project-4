@@ -245,6 +245,17 @@ function refresh() {
   app.world.ink();
 }
 
+/* ---------- Back to the start ---------- */
+
+function goHome() {
+  const { guest } = app;
+  app.guest = false;
+  app.go('home', { replace: guest });
+  if (guest) app.bill = null; // someone else's bill is not kept on this phone
+}
+
+const homeButton = () => h('button', { class: 'link', type: 'button', onclick: goHome }, t('Back to main screen'));
+
 /* ---------- Who paid, and telling everyone ---------- */
 
 function renderTray() {
@@ -273,7 +284,8 @@ function renderTray() {
   showNote();
   tray.replaceChildren(
     h('div', { class: 'payer' }, h('label', { for: 'who-paid' }, t('Who paid?')), who, ...noteRow),
-    h('button', { class: 'cta', 'data-glass': 'button', type: 'button', onclick: share }, icon('share'), h('span', {}, t('Share with everyone'))));
+    h('button', { class: 'cta', 'data-glass': 'button', type: 'button', onclick: share }, icon('share'), h('span', {}, t('Share with everyone'))),
+    homeButton());
 }
 
 async function share() {
@@ -328,7 +340,7 @@ function renderGuestTray() {
   const { bill } = app;
   const boss = payer();
   const entry = mine && result.people.find(({ person }) => person === mine);
-  if (!entry) { tray.replaceChildren(h('p', { class: 'say' }, t('Tap your glass to see what you had.'))); return; }
+  if (!entry) { tray.replaceChildren(h('p', { class: 'say' }, t('Tap your glass to see what you had.')), homeButton()); return; }
   const amount = format(entry.total, bill.currency);
   const settled = mine === boss || mine.paid;
   const copy = bill.note && !settled && h('button', { class: 'pill', 'data-glass': 'button', type: 'button', onclick: async () => {
@@ -338,5 +350,6 @@ function renderGuestTray() {
     h('div', { class: 'owe', role: 'status' },
       h('b', {}, mine === boss ? t('You paid the bill') : mine.paid ? t('You have paid') : boss ? t('Pay {name} {amount}', { name: boss.name, amount }) : t('Your share is {amount}', { amount })),
       bill.note && !settled && h('p', {}, bill.note)),
-    copy].filter(Boolean));
+    copy,
+    homeButton()].filter(Boolean));
 }
