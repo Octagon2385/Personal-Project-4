@@ -40,18 +40,29 @@ export const bills = () => get('bills', []).filter((bill) => bill && CURRENCIES[
 
 export function saveBill(bill) {
   if (!bill.items.some((item) => item.price || item.name)) return;
-  const others = bills().filter(({ id }) => id !== bill.id);
-  set('bills', [bill, ...others].slice(0, KEPT));
+  const list = [bill, ...bills().filter(({ id }) => id !== bill.id)];
+  if (!set('bills', list.slice(0, KEPT))) return;
+  list.slice(KEPT).forEach(({ id }) => deletePhoto(id));
+  keepStorage();
 }
 
 export function removeBill(id) {
   set('bills', bills().filter((bill) => bill.id !== id));
-  photos('readwrite', (store) => store.delete(id));
+  deletePhoto(id);
 }
 
 export function clearBills() {
   set('bills', []);
   photos('readwrite', (store) => store.clear());
+}
+
+let asked = false;
+
+// Asks the phone not to clear what is saved here when it runs low on space.
+function keepStorage() {
+  if (asked) return;
+  asked = true;
+  globalThis.navigator?.storage?.persist?.().catch(() => {});
 }
 
 /* ---------- People you eat with ---------- */
@@ -88,6 +99,8 @@ function photos(mode, use) {
     };
   });
 }
+
+const deletePhoto = (id) => photos('readwrite', (store) => store.delete(id));
 
 export async function savePhoto(id, canvas) {
   const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.72); });

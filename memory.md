@@ -4,6 +4,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Decisions
 
+- 2026-12-27: The app asks the browser to keep its data (`navigator.storage.persist()`) after the first real bill is saved. A bill that drops past the 30 kept also loses its photo.
 - 2026-12-27: When a bill cannot divide equally, shares stay exact and differ by 1 sen. No rounding up and no extra explanation.
 - 2026-12-27: The gingham cloth and the glass-rod scan were disliked. The table is now kopitiam marble (brass-veined at dinner), and reading is a blade of light that develops the photo while prices drip into the tube. This replaces the older note about keeping the rod.
 - 2026-12-27: Panels follow the iOS 27 look of Liquid Glass: darkened edge, crisp top and bottom highlights from a fixed light above, evenly diffused backdrop.
