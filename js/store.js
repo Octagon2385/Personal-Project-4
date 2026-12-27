@@ -49,6 +49,11 @@ export function removeBill(id) {
   photos('readwrite', (store) => store.delete(id));
 }
 
+export function clearBills() {
+  set('bills', []);
+  photos('readwrite', (store) => store.clear());
+}
+
 /* ---------- People you eat with ---------- */
 
 export const regulars = () => get('people', []);

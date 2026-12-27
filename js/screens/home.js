@@ -5,7 +5,7 @@ import { billTotal, newBill } from '../bill.js';
 import * as feel from '../feel.js';
 import { CURRENCIES, format } from '../money.js';
 import { openPhoto, warm } from '../scan/reader.js';
-import { bills, loadPhoto, removeBill, settings } from '../store.js';
+import { bills, clearBills, loadPhoto, removeBill, settings } from '../store.js';
 import { openCamera } from './camera.js';
 import { $, h, icon } from '../ui/dom.js';
 import { calm, enter as slide, wait } from '../ui/move.js';
@@ -163,7 +163,23 @@ function row(bill) {
   return element;
 }
 
+// Takes two taps, because it cannot be undone.
+function clearAll() {
+  let armed = false;
+  const button = h('button', { class: 'pill danger', type: 'button', onclick: () => {
+    if (!armed) {
+      armed = true;
+      button.textContent = t('Tap again to delete every bill');
+      return;
+    }
+    clearBills();
+    $('#past').hidden = true;
+    closeSheet();
+  } }, t('Clear all past bills'));
+  return button;
+}
+
 $('#past').addEventListener('click', () => {
   const list = bills().filter((bill) => CURRENCIES[bill.currency]);
-  openSheet(t('Past bills'), [h('div', { class: 'saved' }, list.map(row)), h('p', { class: 'sheet__quiet' }, t('Bills are kept on this phone only.'))]);
+  openSheet(t('Past bills'), [h('div', { class: 'saved' }, list.map(row)), clearAll(), h('p', { class: 'sheet__quiet' }, t('Bills are kept on this phone only.'))]);
 });

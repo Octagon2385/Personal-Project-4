@@ -18,6 +18,8 @@ export const MS = {
   'Type it in': 'Taip sendiri',
   'Try a sample receipt': 'Cuba resit contoh',
   'Past bills': 'Bil lepas',
+  'Clear all past bills': 'Padam semua bil lepas',
+  'Tap again to delete every bill': 'Ketik sekali lagi untuk padam semua bil',
   'Reading the receipt': 'Sedang membaca resit',
   'Progress': 'Kemajuan',
   'Take another photo': 'Ambil gambar lain',

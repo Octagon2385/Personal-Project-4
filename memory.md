@@ -4,6 +4,8 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Decisions
 
+- 2026-12-27: Clearing all past bills takes two taps on the same button, since there is no undo. It removes the saved photos too.
+
 - 2026-12-27: English and Malaysian Malay (not Indonesian), switched on the start screen. English text is the key (`t()` in `js/i18n.js`, words in `js/ms.js`), so a missing line falls back to English. First visit follows the phone's language. Receipt reading is unchanged.
 
 - 2026-12-27: Opening a shared or reloaded bill shows a skeleton, written into `index.html` so it appears before the scripts arrive. The reading screen keeps its rod and tube.
