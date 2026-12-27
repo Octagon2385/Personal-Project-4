@@ -22,6 +22,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Lessons
 
+- 2026-12-27: Glasses on paper draw it from a copy (`world.ink()`). While paper is animating, remake the copy every frame through `world.onFrame`, not on a timer, or the glasses flicker.
 - 2026-12-27: The reading light stuttered on a phone because it chased the lines, which arrive in bursts. `js/ui/beam.js` glides it instead. Check scan animation with a slow read, not only on a fast computer.
 - 2026-12-27: GitHub Pages lets browsers reuse files for ten minutes, so an iPhone kept showing an old version. The service worker now asks the server every time (`cache: 'no-cache'`).
 - 2026-12-27: Rounding each dish on its own gave the leftover sen to the same person every time, so an even split drifted apart. `split` carries what rounding has cost each person from line to line.

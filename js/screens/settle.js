@@ -196,13 +196,16 @@ function unfold(element, more, open) {
   open.setAttribute('aria-expanded', String(showing));
   element.style.overflow = 'hidden';
   feel.tick();
+  // The glasses show the paper behind them from a copy, so the copy is remade every frame while slips move.
+  // A copy even a few frames old makes the glasses flicker.
+  const redraw = () => app.world.ink();
+  app.world.onFrame.add(redraw);
+  const settled = () => { app.world.onFrame.delete(redraw); app.world.ink(); };
   element.animate({ height: [`${from}px`, `${to}px`] }, { duration: calm() ? 0 : 380, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }).finished.then(() => {
     more.hidden = !showing;
     element.style.overflow = '';
-    app.world.ink();
-  }, () => {});
-  const redraw = window.setInterval(() => app.world.ink(), 40);
-  window.setTimeout(() => window.clearInterval(redraw), 420);
+    settled();
+  }, settled);
   if (showing && !calm()) window.setTimeout(() => element.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 120);
 }
 
