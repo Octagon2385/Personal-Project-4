@@ -19,7 +19,7 @@ const FILES = [
   'js/scan/dishes.js', 'js/scan/edges.js', 'js/scan/facts.js', 'js/scan/numbers.js', 'js/scan/ocr.js', 'js/scan/reader.js',
   'js/scan/receipt.js', 'js/scan/rows.js', 'js/scan/sums.js', 'js/scan/words.js', 'js/scan/worker.js',
   'js/screens/camera.js', 'js/screens/check.js', 'js/screens/home.js', 'js/screens/people.js', 'js/screens/pour.js', 'js/screens/read.js', 'js/screens/settle.js',
-  'js/ui/dom.js', 'js/ui/head.js', 'js/ui/move.js', 'js/ui/paper.js', 'js/ui/roll.js', 'js/ui/sheet.js', 'js/ui/straw.js', 'js/ui/toast.js',
+  'js/ui/beam.js', 'js/ui/dom.js', 'js/ui/head.js', 'js/ui/move.js', 'js/ui/paper.js', 'js/ui/roll.js', 'js/ui/sheet.js', 'js/ui/straw.js', 'js/ui/toast.js',
 ];
 const FONTS = ['vendor/fonts/google-sans-flex.woff2', 'vendor/fonts/red-hat-mono.woff2'];
 

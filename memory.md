@@ -22,6 +22,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Lessons
 
+- 2026-12-27: The reading light stuttered on a phone because it chased the lines, which arrive in bursts. `js/ui/beam.js` glides it instead. Check scan animation with a slow read, not only on a fast computer.
 - 2026-12-27: GitHub Pages lets browsers reuse files for ten minutes, so an iPhone kept showing an old version. The service worker now asks the server every time (`cache: 'no-cache'`).
 - 2026-12-27: Rounding each dish on its own gave the leftover sen to the same person every time, so an even split drifted apart. `split` carries what rounding has cost each person from line to line.
 - 2026-12-26: A tray fixed to the bottom gets in the way while typing on a phone. Hide it while a receipt field has focus, and only believe there is a keyboard when a field is in use.

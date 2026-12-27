@@ -10,6 +10,7 @@ import { parseReceipt } from '../scan/receipt.js';
 import { savePhoto, settings } from '../store.js';
 import { choosePhoto, takePhoto, typeIn } from './home.js';
 import { $, h, s } from '../ui/dom.js';
+import { moveBeam } from '../ui/beam.js';
 import { setAction, setTitle } from '../ui/head.js';
 import { calm, enter as slide, leave as slideOut, release, wait } from '../ui/move.js';
 
@@ -28,8 +29,9 @@ let marks = null;
 let waiting = [];     // lines that were read but not yet passed by the light
 let beamAt = 0;       // 0 is the top of the photo, 1 the bottom
 let progress = 0;
-let looking = false;  // true until the words are found, when the light only searches
-let clock = 0;
+let looking = false;  // true until the words are found
+let glide = { at: 0, speed: 0 };
+let linesRead = 0;    // share of the lines read so far
 let veil = null;
 let priced = 0;       // prices dripped so far, for their colours
 
@@ -71,14 +73,13 @@ function place(photo) {
 }
 
 function step(elapsed) {
-  clock += elapsed;
   const box = holder.getBoundingClientRect();
-  if (looking) beamAt = 0.5 - 0.5 * Math.cos(clock * 2.1);
-  else beamAt = Math.min(progress >= 1 ? 1.08 : progress, beamAt + elapsed * 0.75);
+  glide = moveBeam(glide, { elapsed, found: !looking, read: linesRead });
+  beamAt = glide.at;
   beam.style.width = `${box.width + 40}px`;
-  beam.style.transform = `translate(${box.left - 20}px, ${box.top + box.height * beamAt - beam.offsetHeight / 2}px)`;
-  if (looking) return;
-  veil.style.setProperty('--read', `${Math.min(100, beamAt * 100)}%`);
+  beam.style.transform = `translate3d(${box.left - 20}px, ${box.top + box.height * beamAt - beam.offsetHeight / 2}px, 0)`;
+  // Scaling, unlike clipping, does not make the phone repaint the photo every frame.
+  veil.style.transform = `scaleY(${Math.max(0, 1 - beamAt)})`;
   waiting = waiting.filter((line) => {
     if (line.y > beamAt) return true;
     mark(line, box);
@@ -126,7 +127,8 @@ export async function enter(from, { photo, place: origin }) {
   progress = 0;
   priced = 0;
   beamAt = 0;
-  clock = 0;
+  glide = { at: 0, speed: 0 };
+  linesRead = 0;
   looking = true;
   waiting = [];
   const state = world.panel(tube);
@@ -161,12 +163,12 @@ export async function enter(from, { photo, place: origin }) {
       onFound: (count) => {
         if (mine !== turn) return;
         looking = false;
-        beamAt = 0;
         say.textContent = t('Reading {n} lines', { n: count });
         progressTo(0.3);
       },
       onLines: (done, share) => {
         if (mine !== turn) return;
+        linesRead = share;
         done.filter((line) => line.text.trim()).forEach((line) => waiting.push({ ...line, y: (line.quad[0][1] + line.quad[2][1]) / 2 / photo.height }));
         progressTo(0.3 + share * 0.7);
       },
@@ -179,6 +181,8 @@ export async function enter(from, { photo, place: origin }) {
   }
   if (mine !== turn) return;
   progressTo(1);
+  linesRead = 1;
+  looking = false;
   const receipt = parseReceipt(lines, settings.currency);
   // Let the light finish its way down.
   while (!calm() && beamAt < 1.05 && mine === turn) await wait(40);
