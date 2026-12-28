@@ -23,6 +23,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Lessons
 
+- 2026-12-28: Any word in the `ignore` list can also be in a dish name ("Tel Aviv Hummus"). Rather than narrowing each word, `unhide` puts priced rows back when that makes the bill match the printed total.
 - 2026-12-28: "CHICKEN DUM BIRYANI (2 PAX)" vanished because any row with "pax" was ignored as a guest count. A word that also appears in dish names needs its context checked before it hides a row.
 - 2026-12-27: Glasses on paper draw it from a copy (`world.ink()`). While paper is animating, remake the copy every frame through `world.onFrame`, not on a timer, or the glasses flicker.
 - 2026-12-27: The reading light stuttered on a phone because it chased the lines, which arrive in bursts. `js/ui/beam.js` glides it instead. Check scan animation with a slow read, not only on a fast computer.

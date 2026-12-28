@@ -5,7 +5,7 @@
 // this tries several ways to read the receipt and keeps the one where the dishes and charges
 // really add up to the printed total.
 
-import { add, complete, isDish, putBack, readDishes, repairs, waysToRead } from './dishes.js';
+import { add, complete, isDish, putBack, readDishes, repairs, unhide, waysToRead } from './dishes.js';
 import { joinLabels, splitFacts, tidyName } from './facts.js';
 import { priceStyle } from './numbers.js';
 import { toRows } from './rows.js';
@@ -79,6 +79,7 @@ function readBill(rows, places, currency) {
     const table = chargeSums(known, sums.unknown);
     tryWith(items, table, 0);
     for (const other of putBack(items, charges)) if (!best || other.likely) tryWith(other.items, chargeSums([...other.charges, ...sums.known], sums.unknown), other.extra, true);
+    if (!best) for (const fuller of unhide(rows.slice(headings + 1, way.end), items)) tryWith(fuller, table, 1, true);
     if (!best) for (const fixed of repairs(items)) tryWith(fixed, table, 4, true);
     if (!best) {
       for (const { price } of targets.filter((target) => target.weight >= 1)) {

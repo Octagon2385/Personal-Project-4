@@ -163,3 +163,13 @@ export function* putBack(items, charges) {
     yield { items: [...items, item].sort((a, b) => a.y - b.y), charges: charges.filter((other) => other !== charge), extra: likely ? -0.5 : dashed ? 1 : 3, likely };
   }
 }
+
+// "Tel Aviv Hummus  52.00" looks like a phone number and "Points Burger" like a loyalty scheme, so they were left out.
+// Offers them back, as few at a time as possible, for the printed total to judge.
+export function* unhide(rows, items) {
+  const hidden = rows.filter((row) => ['ignore', 'included'].includes(row.kind) && row.price > 0 && row.letters > 1).slice(0, 4);
+  const mixes = Array.from({ length: (1 << hidden.length) - 1 }, (_, i) => hidden.filter((row, index) => (i + 1) & (1 << index)));
+  for (const mix of mixes.sort((a, b) => a.length - b.length)) {
+    yield [...items, ...mix.map((row) => ({ ...toItem(row), quantity: row.quantity || 1 }))].sort((a, b) => a.y - b.y);
+  }
+}

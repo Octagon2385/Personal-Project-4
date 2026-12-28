@@ -64,6 +64,25 @@ test('a count of guests is not a dish', () => {
   }
 });
 
+test('a dish named like a receipt detail comes back when the total needs it', () => {
+  const around = (...hidden) => read('KEDAI SERI', '1 Latte | 12.00', ...hidden, '1 Mocha | 13.00', 'Subtotal | 77.00', 'SST 6% | 4.62', 'Total | 81.62');
+  for (const name of ['Tel Aviv Hummus', 'Chef Table 5 Course', 'Points Burger', 'Item (Large) Fries', 'Terminal 1 Coffee', 'Made to Order: Omelette', 'Nasi Termasuk Teh O', 'Buffet Pax']) {
+    const bill = around(`1 ${name} | 52.00`);
+    assert.deepEqual(dishes(bill), [[1, 'Latte', 1200], [1, name, 5200], [1, 'Mocha', 1300]], name);
+    assert.ok(bill.exact, name);
+  }
+  assert.deepEqual(around('1 Points Burger | 30.00', '2 Tel Aviv Hummus | 22.00').items.map(({ price }) => price), [1200, 3000, 2200, 1300]);
+  const top = read('KEDAI SERI', '1 Points Burger | 52.00', '1 Latte | 12.00', 'Total | 64.00');
+  assert.deepEqual(dishes(top), [[1, 'Points Burger', 5200], [1, 'Latte', 1200]]);
+});
+
+test('a priced receipt detail stays out when the bill does not need it', () => {
+  const detail = (total) => read('KEDAI SERI', '1 Latte | 12.00', 'Points earned | 5.00', '1 Mocha | 13.00', `Total | ${total}`);
+  for (const total of ['25.00', '40.00']) assert.deepEqual(detail(total).items.map(({ price }) => price), [1200, 1300], total);
+  assert.ok(detail('25.00').exact);
+  assert.ok(!detail('40.00').exact);
+});
+
 test('the amount to pay is the one after rounding', () => {
   const glued = read('Seed Bread | RM4.15 ST', 'Discount | RM-0.20', 'Mochi | RM3.33 ST', 'Total(Incl GST,0%) | RM7.28', 'Rounding | RMO.02', 'Grand TotalRM7.30', 'Total Paid | RM10.00', 'Change | RM2.70');
   assert.equal(glued.total, 730);
