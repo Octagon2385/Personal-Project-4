@@ -41,6 +41,29 @@ test('a restaurant receipt with service, tax and rounding', () => {
   assert.ok(bill.exact);
 });
 
+test('a dish that says how many people it serves is still a dish', () => {
+  const bill = read(
+    'CAFE COLOMBO', 'Table No: A5 | Cover: 3', 'QTY ITEM | RM', '*** Dine In ***',
+    '1 DOLPHIN KOTTU | 34.00', '1 CHICKEN DUM BIRYANI (2 PAX) | 52.00', '1 SPRITZER STILL 550ML | 5.00',
+    '3 SubTotal | 91.00', 'Service Charge@10%: | 9.10', 'Service Tax@6%: | 5.46', 'Rounding Adj | -0.01', 'Net Total | 105.55', 'MBB DEBIT CARD | 105.55',
+  );
+  assert.deepEqual(dishes(bill), [[1, 'DOLPHIN KOTTU', 3400], [1, 'CHICKEN DUM BIRYANI (2 PAX)', 5200], [1, 'SPRITZER STILL 550ML', 500]]);
+  assert.equal(bill.total, 10555);
+  assert.ok(bill.exact);
+  const rupiah = read('PAKET 4 PAX | 250.000', 'Es Teh | 8.000', 'Total | 258.000');
+  assert.deepEqual(rupiah.items.map(({ price }) => price), [250000, 8000]);
+  const twoLines = read('Set Dinner for 2 pax', '1 x 52.00 | 52.00', 'Latte | 12.00', 'Total | 64.00');
+  assert.deepEqual(dishes(twoLines), [[1, 'Set Dinner for 2 pax', 5200], [1, 'Latte', 1200]]);
+});
+
+test('a count of guests is not a dish', () => {
+  for (const guests of ['Pax: 4', 'Pax 4 | 28.12.2026', '4 pax', 'Dine In 4 pax', 'Dine In 4 pax | 28.12.2026', 'Dine In 4 pax | 1:08 PM']) {
+    const bill = read('KEDAI SERI', guests, 'Latte | 12.00', 'Mocha | 13.00', 'Total | 25.00');
+    assert.deepEqual(dishes(bill), [[1, 'Latte', 1200], [1, 'Mocha', 1300]], guests);
+    assert.equal(bill.merchant, 'KEDAI SERI', guests);
+  }
+});
+
 test('the amount to pay is the one after rounding', () => {
   const glued = read('Seed Bread | RM4.15 ST', 'Discount | RM-0.20', 'Mochi | RM3.33 ST', 'Total(Incl GST,0%) | RM7.28', 'Rounding | RMO.02', 'Grand TotalRM7.30', 'Total Paid | RM10.00', 'Change | RM2.70');
   assert.equal(glued.total, 730);

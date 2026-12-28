@@ -23,6 +23,7 @@ Short, dated notes. Newest first. No passwords or keys.
 
 ## Lessons
 
+- 2026-12-28: "CHICKEN DUM BIRYANI (2 PAX)" vanished because any row with "pax" was ignored as a guest count. A word that also appears in dish names needs its context checked before it hides a row.
 - 2026-12-27: Glasses on paper draw it from a copy (`world.ink()`). While paper is animating, remake the copy every frame through `world.onFrame`, not on a timer, or the glasses flicker.
 - 2026-12-27: The reading light stuttered on a phone because it chased the lines, which arrive in bursts. `js/ui/beam.js` glides it instead. Check scan animation with a slow read, not only on a fast computer.
 - 2026-12-27: GitHub Pages lets browsers reuse files for ten minutes, so an iPhone kept showing an old version. The service worker now asks the server every time (`cache: 'no-cache'`).

@@ -12,7 +12,7 @@ const PATTERNS = {
   total: /t[o0]ta[l1i]\b|\bttl\b|\btl\b|\btot\b|\bgrand\b|\bamount\s*(due|payable|to pay)|\bamt\s*(due|payable)|(?<!change\s*)\bdue\b\W*\D{0,3}\d|\bto\s*(be\s*)?pa(y|id)\b|\bnet\w?\s*(amount|amt)|\btagihan\b|\bgesamt|\bsumme\b|\bimporte\b|\bpayable\b|^\W*(amount|amt)\b[\s:.]*(rm|rp\.?|\$)?\s*\d|^\W*euro?\b\W*\d/i,
   payment: /\bcash\b|\btunai\b|\bvisa\b|\bmaster(card)?\b|\bcard\b|\bdebit\b|\bcredit\b|\bbaki\b|\btender\b|\bpaid\b|\bpay\b|\bbayar\b|\bamex\b|\btouch\s*'?n|\btng\b|\bgrab\s*pay|\be-?wallet|\bduit\s*now|\bnets\b|\bpaywave|\bkartu\b|\bkrt\b|\bedc\b|\bgo-?pay\b|\bovo\b|\bqris?\b|\bapple pay|\breceived\b|\bcontado\b|\befectivo\b|\btarjeta\b|\bcontant[ei]\b/i,
   change: /\bchange[d]?\b|\bkembali(an)?\b|\bbaki\b|\bcg\b/i,
-  ignore: /\btotal\s*(no\.?\s*(of)?\s*)?(qty|quantity|items?\b|pcs|sav|pax|cover)|\bitem\s*count|^\s*items?\s*\d|\b(qty|items?|jml|jumlah\s*item)\s*(total|:|count|\()|\bno\.?\s*of\s*items?|\bpoints?\b|\btax(able)?\s*(amt|amount|code|summary|base)|\bgst\s*(summary|analysis|id|reg|no)|\bsst\s*(id|reg|no)|\btel(ephone)?\b|\bphone\b|\bfax\b|\binvoice\b|\binv\s*(no|#|:)|\breceipt\s*(no|#|:)|\bcashier\b|\bkasir\b|\bserver\b|\btable\s*(no|#|:|\d)|\bmeja\b|\bpax\b|\bcovers?\s*[:\d]|\border\s*(no|#|:|id)|\btanggal\b|\btarikh\b|\bcheck\s*(no|#|:)|\bbill\s*(no|#|:)|\bterminal\b|\bpos\s*(no|#|:|\d)|\bbank acc/i,
+  ignore: /\btotal\s*(no\.?\s*(of)?\s*)?(qty|quantity|items?\b|pcs|sav|pax|cover)|\bitem\s*count|^\s*items?\s*\d|\b(qty|items?|jml|jumlah\s*item)\s*(total|:|count|\()|\bno\.?\s*of\s*items?|\bpoints?\b|\btax(able)?\s*(amt|amount|code|summary|base)|\bgst\s*(summary|analysis|id|reg|no)|\bsst\s*(id|reg|no)|\btel(ephone)?\b|\bphone\b|\bfax\b|\binvoice\b|\binv\s*(no|#|:)|\breceipt\s*(no|#|:)|\bcashier\b|\bkasir\b|\bserver\b|\btable\s*(no|#|:|\d)|\bmeja\b|\bcovers?\s*[:\d]|\border\s*(no|#|:|id)|\btanggal\b|\btarikh\b|\bcheck\s*(no|#|:)|\bbill\s*(no|#|:)|\bterminal\b|\bpos\s*(no|#|:|\d)|\bbank acc/i,
   includedTax: /\binclud(es|ed)\b.*\b(gst|sst|tax|vat|ppn)|\b(gst|sst|tax|vat|ppn)\b.*\binclud|\bincl\.?\s*(of\s*)?\d+\s*%|\btermasuk\b/i,
 };
 
@@ -89,6 +89,9 @@ function smudgedKind(text) {
 
 export const PAYING = /\b(cash|card|visa|master|debit|credit|paid|pay|payment|by|amount|amt|received|tender(ed)?|no|type|number|acc(ount)?|tunai|bayar|kartu)\b/gi;
 
+// "Pax: 4" counts the guests, but "BIRYANI (2 PAX)", "for 2 pax" and "PAKET 4 PAX  250.000" are dishes.
+const SERVES = /(\(|\bfor)\s*\d+\s*pax\b|\d\s*pax\b.*\d[.,]\d{2,3}(?![\d.])/i;
+
 // What a row of the receipt is: a dish is a 'line' until something says otherwise.
 export function kindOf(text) {
   const words = text.split(/[\s:.,()/@&]+/).filter(Boolean);
@@ -97,7 +100,7 @@ export function kindOf(text) {
   const smudge = smudgedKind(text);
   if (PATTERNS.subtotal.test(text) || smudge === 'subtotal') return 'subtotal';
   if (PATTERNS.includedTax.test(text)) return 'included';
-  if (PATTERNS.ignore.test(text)) return 'ignore';
+  if (PATTERNS.ignore.test(text) || (/\bpax\b/i.test(text) && !SERVES.test(text))) return 'ignore';
   if (PATTERNS.rounding.test(text)) return /tota?l/i.test(text) ? 'total' : 'rounding';
   const isTotal = PATTERNS.total.test(text) || smudge === 'total';
   if (isTotal && /\bexc?[lk]/i.test(text)) return 'subtotal';
